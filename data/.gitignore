@@ -1,3 +1,15 @@
+# Executable files
 *.exe
+
+# Object files
 *.o
-build/
+*.obj
+
+# Debug files
+*.pdb
+*.ilk
+*.map
+
+# Temporary files
+*.tmp
+*.temp

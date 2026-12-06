@@ -7,11 +7,9 @@ struct matkul {
     int bobotUTS;
     float nilaiTotalUTS;
 
-    float nilaiUAS;
     int bobotUAS;
-    float nilaiTotalUAS;
 
-    float nilaiTugas[10];
+    float nilaiTugas[20];
     int jumlahNilaiTugas;
     int bobotTugas;
     float nilaiTotalTugas;
@@ -20,9 +18,16 @@ struct matkul {
     int bobotKehadiran;
     float nilaiTotalKehadiran;
 
+    float nilaiSementara;
     float nilaiTotal;
 
+    float uasDibutuhkan;
+    int indeksGrade;
+
 };
+
+float batasGrade[4] = {85, 70, 55, 0};
+char  namaGrade[4][3] = {"A", "B", "C", "E"};
 
 float rataRata(float data[], int length){
     if (length <= 0) return 0;
@@ -37,65 +42,110 @@ float bobotSatuNilai(float nilai, int bobotNilai){
     return (float)sum;
 }
 
+float hitungKebutuhanUAS(float nilaiSementara, int bobotUAS, float batasNilai){
+    float hasil;
+    hasil = (batasNilai - nilaiSementara) / (bobotUAS / 100.0);
+    return hasil;
+}
+
+float inputAngka(float min, float max) {
+    float nilai = 0;
+    int hasil;
+
+    hasil = scanf("%f", &nilai);
+    while (hasil != 1 || nilai < min || nilai > max) {
+        printf("Input salah, masukkan angka %.0f sampai %.0f: ", min, max);
+        while (getchar() != '\n');
+        hasil = scanf("%f", &nilai);
+    }
+    while (getchar() != '\n');    /* buang sisa ketikan setelah input benar */
+    return nilai;
+}
+
+
 int main(){
     int jumlahMatkul;
+    int totalBobot = 0;
+    int g;
+    float butuh;
 
     printf("Masukkan Jumlah Mata Kuliah : ");
-    scanf("%d", &jumlahMatkul);
+    jumlahMatkul = inputAngka(0,10);
 
     struct matkul matakul[jumlahMatkul];
 
     for(int i = 0; i < jumlahMatkul; i++){
-        printf("\nMasukkan Nama Matkul : ");
-        scanf("%s", matakul[i].namaMatkul);
+        totalBobot = 0;
 
-        printf("Masukkan Bobot Nilai UTS : ");
-        scanf("%d", &matakul[i].bobotUTS);
+        printf("Nama mata kuliah: ");
+        scanf(" %49[^\n]", matakul[i].namaMatkul);
 
-        printf("Masukkan Bobot Nilai UAS : ");
-        scanf("%d", &matakul[i].bobotUAS);
+        while (totalBobot != 100)
+        {
+            printf("\nMasukkan Bobot Nilai UTS : ");
+            matakul[i].bobotUTS = inputAngka(0, 100);
 
-        printf("Masukkan Bobot Nilai Tugas : ");
-        scanf("%d", &matakul[i].bobotTugas);
+            printf("Masukkan Bobot Nilai UAS : ");
+            matakul[i].bobotUAS = inputAngka(1, 100);
 
-        printf("Masukkan Bobot Nilai Kehadiran : ");
-        scanf("%d", &matakul[i].bobotKehadiran);
+            printf("Masukkan Bobot Nilai Tugas : ");
+            matakul[i].bobotTugas = inputAngka(0, 100);
 
+            printf("Masukkan Bobot Nilai Kehadiran : ");
+            matakul[i].bobotKehadiran = inputAngka(0, 100);
 
-        printf("Masukkan Nilai UTS : ");
-        scanf("%f", &matakul[i].nilaiUTS);
+            totalBobot = matakul[i].bobotUTS + matakul[i].bobotUAS + matakul[i].bobotTugas + matakul[i].bobotKehadiran;
+
+            if(totalBobot != 100){
+                printf("Nilai tidak valid, Total Bobot = %d. Total harus tepat 100!!\n", totalBobot);
+            }
+        }
+
+        printf("\nMasukkan Nilai UTS : ");
+        matakul[i].nilaiUTS = inputAngka(0,100);
         matakul[i].nilaiTotalUTS = bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS);
-        
-        printf("Masukkan Nilai UAS : ");
-        scanf("%f", &matakul[i].nilaiUAS);
-        matakul[i].nilaiTotalUAS = bobotSatuNilai(matakul[i].nilaiUAS, matakul[i].bobotUAS);
 
         printf("Masukkan Jumlah Nilai Tugas : ");
-        scanf("%d", &matakul[i].jumlahNilaiTugas);
+        matakul[i].jumlahNilaiTugas = inputAngka(0,20);
         for(int j = 0; j < matakul[i].jumlahNilaiTugas; j++){
             printf("Masukkan Nilai Tugas ke-%d : ", j + 1);
-            scanf("%f", &matakul[i].nilaiTugas[j]);
+            matakul[i].nilaiTugas[j] = inputAngka(0, 100);
+
         }
         
         matakul[i].nilaiTotalTugas = bobotSatuNilai(rataRata(matakul[i].nilaiTugas, matakul[i].jumlahNilaiTugas), matakul[i].bobotTugas);
-       
+    
         printf("Masukkan Nilai Kehadiran : ");
-        scanf("%f", &matakul[i].nilaiKehadiran);
+        matakul[i].nilaiKehadiran = inputAngka(0,100);
         matakul[i].nilaiTotalKehadiran = bobotSatuNilai(matakul[i].nilaiKehadiran, matakul[i].bobotKehadiran);
 
-        matakul[i].nilaiTotal = matakul[i].nilaiTotalUTS + matakul[i].nilaiTotalUAS + matakul[i].nilaiTotalTugas + matakul[i].nilaiTotalKehadiran;
+        matakul[i].nilaiSementara = matakul[i].nilaiTotalUTS + matakul[i].nilaiTotalTugas + matakul[i].nilaiTotalKehadiran;
+
+                g = 0;
+        butuh = hitungKebutuhanUAS(matakul[i].nilaiSementara, matakul[i].bobotUAS, batasGrade[g]);
+
+        while (butuh > 100 && g < 4 - 1) {
+            g = g + 1;
+            butuh = hitungKebutuhanUAS(matakul[i].nilaiSementara, matakul[i].bobotUAS, batasGrade[g]);
+        }
+
+        matakul[i].indeksGrade = g;
+        matakul[i].uasDibutuhkan = butuh;
     }
 
-
-
-    printf("\n==== Rapor Mahasiswa ====\n");
+        printf("\n==== Hasil Perhitungan ====\n");
 
     for(int i = 0; i < jumlahMatkul; i++){
+        g = matakul[i].indeksGrade;
+
         printf("\nMata Kuliah : %s\n", matakul[i].namaMatkul);
-        printf("Nilai UTS : %.2f\n", matakul[i].nilaiTotalUTS);
-        printf("Nilai UAS : %.2f\n", matakul[i].nilaiTotalUAS);
-        printf("Nilai Tugas : %.2f\n", matakul[i].nilaiTotalTugas);
-        printf("Nilai Kehadiran : %.2f\n", matakul[i].nilaiTotalKehadiran);
-        printf("\nNilai Akhir : %.2f\n", matakul[i].nilaiTotal); 
+        printf("Nilai sementara (tanpa UAS) : %.2f\n", matakul[i].nilaiSementara);
+
+        if (matakul[i].uasDibutuhkan <= 0) {
+            printf("Predikat %s sudah aman, UAS tidak perlu nilai tinggi.\n", namaGrade[g]);
+        } else {
+            printf("Kamu membutuhkan nilai UAS %.2f untuk mendapat predikat %s\n",
+                   matakul[i].uasDibutuhkan, namaGrade[g]);
+        }
     }
 }
