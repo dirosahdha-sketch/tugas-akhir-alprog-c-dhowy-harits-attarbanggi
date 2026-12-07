@@ -36,6 +36,20 @@ PROSEDUR tampilRekap (filtering, batas = 60)
         UNTUK setiap nilai tugas: JIKA < batas: cetak, kurang = kurang + 1
         JIKA nilaiKehadiran < batas: cetak, kurang = kurang + 1
         JIKA kurang = 0: cetak "semua nilai sudah mencapai target"
+
+PROSEDUR menuTambah
+    sisa = 10 - jumlahMatkul
+    JIKA sisa = 0: cetak "data penuh"
+    LAIN:
+        baca jumlahTambah (1..sisa)
+        ULANGI sebanyak jumlahTambah
+            tambahMataKuliah ke posisi jumlahMatkul
+            jumlahMatkul = jumlahMatkul + 1
+
+FUNGSI cariMataKuliah(nama)
+    UNTUK i = 0 .. n-1
+        JIKA data[i].nama sama persis dengan nama: kembalikan i
+    kembalikan -1
 ```
 
 ## 2. Rancangan struct dan data pendukung

@@ -28,11 +28,11 @@ Aturan:
 - UAS dibutuhkan ≤ 0 berarti predikat itu sudah aman tanpa UAS.
 - Rekap memakai batas tetap 60: nilai komponen yang kurang dari 60 dicetak sebagai "perlu diperbaiki" (nilai tepat 60 tidak dianggap kurang).
 
-Tabel predikat yang dipakai (contoh, perlu disesuaikan dengan kampus): A ≥ 85, B ≥ 70, C ≥ 55, E ≥ 0.
+Tabel predikat yang dipakai : A ≥ 85, B ≥ 70, C ≥ 55, E ≥ 0.
 
 ## 3. Rancangan dan implementasi
 
-Rancangan lengkap (flowchart, pseudocode, struct, daftar fungsi) ada di `rancangan.md`. Ringkasnya:
+Rancangan lengkap (pseudocode, struct, daftar fungsi) ada di `rancangan.md`. Ringkasnya:
 
 | Komponen | Implementasi |
 |---|---|

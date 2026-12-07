@@ -1,9 +1,5 @@
 # Usulan Masalah: Sistem Penentu Prioritas Belajar UAS
 
-Nama / NIM: Dhowy Harits Attarbanggi (2605580)
-Kelas : 1B MKB
-
-
 **Masalah.** 
 Menjelang UAS, mahasiswa mengikuti beberapa mata kuliah sekaligus dengan waktu belajar terbatas. Nilai UTS, tugas, dan kehadiran sudah diketahui, tetapi nilai UAS yang dibutuhkan untuk mendapat predikat tertentu tidak langsung terlihat. Akibatnya waktu belajar dibagi rata atau mengikuti perasaan, bukan kebutuhan.
 
