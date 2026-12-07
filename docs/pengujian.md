@@ -1,115 +1,81 @@
-# Pengujian
+## 1. Data uji
 
-**Terakhir diperbarui:** 6 Desember 2026
+**Data 1: empat mata kuliah** (urutan input bobot: UTS, UAS, Tugas, Kehadiran)
 
-> Kolom **Hasil aktual** dan **Status** diisi sendiri setelah menjalankan program. Kolom **Output diharapkan** adalah hasil hitungan manual sebagai pembanding.
+| Mata kuliah | Bobot | Nilai UTS | Tugas | Kehadiran | Nilai sementara | UAS dibutuhkan (skala contoh) |
+|---------|-------------|-----|--------|-----|-------|---------------|
+| Alpro   | 30/40/20/10 | 60  | 70, 80 |  80 | 41,00 | 72,50 untuk B (A butuh 110, mustahil) |
+| Elektro | 30/30/30/10 | 85  | 90     | 100 | 62,50 | 75,00 untuk A |
+| Ranglis | 25/50/15/10 | 100 | 100    | 100 | 50,00 | 70,00 untuk A |
+| PAI     | 40/10/40/10 | 100 | 100    | 100 | 90,00 | -50,00, A sudah aman |
 
-## 1. Lingkungan Pengujian
+Urutan prioritas yang benar: elektr (75,00), alpro (72,50), ranglis (70,00), pai (aman).
 
-| Item | Keterangan |
-|---|---|
-| Bahasa | C |
-| Compiler / OS | [ISI] |
-| Perintah kompilasi | `gcc -Wall -Wextra -o uas main.c` |
-| Syarat lulus kompilasi | tanpa warning |
+**Data 2: mata kuliah dengan nilai rendah** (untuk menguji filter di bawah 60)
 
-## 2. Data Uji
+| Mata kuliah | Bobot       | Nilai UTS | Tugas  | Kehadiran | Nilai sementara | UAS dibutuhkan |
+| fisika      | 30/30/30/10 | 50        | 55, 90 | 40        | 40,75           | 97,50 untuk B (A butuh 147,50) |
 
-### Data A: satu mata kuliah, tiga komponen
+## 2. Kasus uji
 
-| Item | Nilai |
-|---|---|
-| Nama | Algoritma Pemrograman |
-| Bobot UTS / Tugas / Kehadiran / UAS | 25 / 20 / 10 / 45 |
-| Nilai UTS | 60 |
-| Nilai tugas (2 buah) | 70 dan 90 |
-| Nilai kehadiran | 100 |
+### 2.1 Perhitungan dan urutan
 
-Perhitungan manual: UTS 60×25% = 15,00; tugas rata-rata 80 × 20% = 16,00; kehadiran 100×10% = 10,00. **Nilai sementara tanpa UAS = 41,00.**
+| ID | Skenario | Output diharapkan | Hasil aktual | Status |
+| H1 | Data 1, nilai sementara | alpro 41,00; elektr 62,50; ranglis 50,00; pai 90,00 | sama dengan harapan (output program) | ✔ |
+| H2 | Data 1, kebutuhan UAS dan predikat | elektr 75,00 A; alpro 72,50 B; ranglis 70,00 A; pai aman A | sama dengan harapan (output program) | ✔ |
+| S1 | Data 1, urutan prioritas | elektr, alpro, ranglis, pai | sama dengan harapan (output program) | ✔ |
+| S2 | Data 1 dimasukkan dalam urutan terbalik | urutan hasil tetap sama | | ☐ |
+| S3 | Data 1 + fisika | fisika (97,50) di urutan pertama | | ☐ |
+| H3 | Tiga nilai tugas 80, 90, 100, bobot tugas 20 | nilai tugas 18,00 (rata-rata 90,00) | | ☐ |
 
-### Data B: uji nilai akhir (UAS sudah diketahui)
+### 2.2 Filtering (rekap nilai di bawah 60)
 
-Bobot UTS 30, Tugas 20, Kehadiran 10, UAS 40. Nilai UTS 90, UAS 90, satu tugas bernilai 90, kehadiran 100.
-Perhitungan manual: 27,00 + 36,00 + 18,00 + 10,00 = **91,00**.
-
-### Data C: tiga mata kuliah untuk uji kebutuhan UAS dan sorting (langkah selanjutnya)
-
-Skala yang dipakai pada contoh: A ≥ 85, A- ≥ 80, B+ ≥ 75 (ganti sesuai skala kampus).
-
-| Matkul | Komponen (bobot/nilai) | Bobot UAS | Nilai sementara | Target dan UAS dibutuhkan |
+| ID | Skenario | Output diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|
-| Algoritma | Tugas 20/80, Kuis 15/70, UTS 25/60 | 40 | 41,50 | A mustahil (108,75); **A- butuh 96,25** |
-| Basis Data | Tugas 30/90, UTS 40/85 | 30 | 61,00 | **A butuh 80,00** |
-| Statistika | Tugas 50/100 | 50 | 50,00 | **A butuh 70,00** |
+| R1 | Data 1 saja | semua mata kuliah "Semua nilai sudah mencapai target" (UTS alpro tepat 60, tidak dianggap kurang) | | ☐ |
+| R2 | Data 1 + fisika | fisika: UTS (50, kurang 10), tugas ke-1 (55, kurang 5), kehadiran (40, kurang 20); rata-rata tugas 72 50 tidak muncul; yang lain aman | | ☐ |
+| R3 | UTS fisika diubah menjadi tepat 60 | baris UTS hilang dari rekap | | ☐ |
 
-Urutan prioritas yang benar: Algoritma (96,25), Basis Data (80,00), Statistika (70,00).
-
-## 3. Kasus Uji
-
-### 3.1 Validasi input
+### 2.3 Validasi input
 
 | ID | Skenario | Input | Output diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|
-| V1 | Nama kosong | langsung Enter | ditolak, diminta ulang | | ☐ |
-| V2 | Angka berisi huruf | `abc` | ditolak, tidak macet | | ☐ |
-| V3 | Angka di luar rentang | `150` dan `-5` | ditolak | | ☐ |
-| V4 | Angka bercampur huruf | `12abc` | ditolak | | ☐ |
-| V5 | Angka desimal valid | `85.5` | diterima | | ☐ |
-| V6 | Total bobot kurang | bobot 25/20/10/40 (total 95) | ditolak, bobot ditanya ulang | | ☐ |
-| V7 | Total bobot tepat | bobot 30/20/10/40 | diterima | | ☐ |
-| V8 | Jumlah tugas melebihi batas | `11` | ditolak | | ☐ |
-| V9 | Nama mata kuliah berspasi | `Basis Data` | tersimpan utuh, tidak memotong input berikutnya | | ☐ |
+| V1 | Bukan angka | `abc` | ditolak, pertanyaan diulang, tidak macet | | ☐ |
+| V2 | Di luar rentang | `150`, `-5` | ditolak | | ☐ |
+| V3 | Total bobot kurang dari 100 | 30/30/20/10 | pesan "total harus tepat 100", empat bobot ditanya ulang | | ☐ |
+| V4 | Total bobot di atas 100 | 40/40/20/10 | ditolak | | ☐ |
+| V5 | Bobot di mata kuliah ke-2 | data kedua | bobot ditanya lagi (penghitung bobot di-reset per mata kuliah) | | ☐ |
+| V6 | Bobot UAS nol | `0` | ditolak (minimal 1, mencegah pembagian nol) | | ☐ |
+| V7 | Nama mata kuliah berspasi | `Basis Data` | tersimpan utuh | | ☐ |
+| V8 | Jumlah nilai tugas di luar batas | `0` dan `21` | ditolak (lihat masalah terbuka) | | ☐ |
 
-### 3.2 Perhitungan
+### 2.4 Belum dikerjakan (v9 dan seterusnya)
 
-| ID | Skenario | Input | Output diharapkan | Hasil aktual | Status |
-|---|---|---|---|---|---|
-| H1 | Rapor Data A | lihat Data A | UTS 15,00; Tugas 16,00 (rata-rata 80,00); Kehadiran 10,00; sementara 41,00 | | ☐ |
-| H2 | Nilai akhir Data B | lihat Data B | UTS 27,00; UAS 36,00; Tugas 18,00; Kehadiran 10,00; akhir 91,00 | | ☐ |
-| H3 | Tiga nilai tugas | tugas 80, 90, 100, bobot 20 | nilai tugas 18,00 (rata-rata 90,00) | | ☐ |
-| H4 | Satu nilai tugas | tugas 90, bobot 20 | 18,00 | | ☐ |
+| ID | Skenario | Output diharapkan |
+|---|---|---|
+| M1 | Menu berulang | menu muncul kembali setelah tiap fitur, program berhenti hanya saat memilih keluar |
+| M2 | Menu 2 atau 3 saat data kosong | pesan "Belum ada data", tidak crash |
+| M3 | Menambah data belakangan | data baru otomatis masuk urutan yang benar |
 
-### 3.3 Fitur berikutnya (belum dikerjakan)
-
-| ID | Skenario | Output diharapkan | Status |
-|---|---|---|---|
-| K1 | Kebutuhan UAS Data C | Algoritma 96,25 (A-); Basis Data 80,00 (A); Statistika 70,00 (A) | belum dikerjakan |
-| K2 | Predikat sudah aman | UAS dibutuhkan ≤ 0 ditampilkan sebagai "sudah aman" | belum dikerjakan |
-| K3 | Tidak ada predikat tercapai | pesan khusus, bukan angka aneh | belum dikerjakan |
-| S1 | Sorting Data C | urutan 96,25, 80,00, 70,00 | belum dikerjakan |
-| C1 | Cari nama yang ada dan yang tidak ada | ditemukan / pesan tidak ditemukan | belum dikerjakan |
-| R1 | Rekap komponen di bawah target | komponen yang rendah ditandai "perlu diperbaiki" | belum dikerjakan |
-| M1 | Program berjalan sampai memilih keluar | menu muncul kembali setelah tiap fitur | belum dikerjakan |
-
-## 4. Contoh Output yang Diharapkan (Data A)
-
-```
-Mata Kuliah : Algoritma Pemrograman
-  UTS        : 15.00
-  Tugas      : 16.00 (rata-rata 80.00)
-  Kehadiran  : 10.00
-  Bobot UAS  : 45%
-  Nilai sementara (tanpa UAS): 41.00
-```
-
-## 5. Batasan Program
+## 3. Batasan program
 
 | Batasan | Keterangan |
 |---|---|
-| Jumlah mata kuliah | maksimal 20 (`MAX_MK`) |
-| Jumlah nilai tugas | maksimal 10 per mata kuliah (`MAX_TUGAS`) |
-| Panjang nama mata kuliah | maksimal 49 karakter (`MAX_NAMA`) |
-| Panjang satu baris input | baris lebih dari 63 karakter terpotong, sisanya terbaca di pertanyaan berikutnya |
-| Bobot | bilangan bulat; input desimal dipotong (misal 12,5 menjadi 12) |
+| Jumlah mata kuliah | maksimal 10 |
+| Nilai tugas | maksimal 20 per mata kuliah |
+| Nama mata kuliah | maksimal 49 karakter |
+| Rentang nilai dan bobot | 0 sampai 100; bobot UAS minimal 1 |
 | Total bobot | harus tepat 100 |
-| Rentang nilai | 0 sampai 100 |
-| Skala predikat | mengikuti tabel grade yang diisi sendiri; hasil hanya benar bila tabel sesuai kampus |
-| Pembulatan | program belum membulatkan nilai akhir sebelum dicocokkan ke predikat |
+| Tipe bobot dan jumlah | bilangan bulat; input desimal dipotong (misal 2,7 menjadi 2) |
+| Skala predikat | tabel contoh (A 85, B 70, C 55, E 0); hasil benar hanya bila sesuai kampus |
+| Batas rekap | tetap 60; nilai tepat 60 tidak dianggap kurang |
+| Pembulatan | belum ada pembulatan sebelum dicocokkan ke predikat |
 | Penyimpanan | data hilang saat program ditutup |
-| Komponen penilaian | tetap: UTS, tugas, kehadiran, UAS |
-| Kebutuhan UAS | bisa lebih dari 100 (tidak mungkin dicapai) atau kurang dari 0 (sudah aman); kedua kasus harus ditangani khusus |
+| Komponen | tetap: UTS, tugas, kehadiran, UAS |
+| Hasil rumus | bisa kurang dari 0 (sudah aman) atau lebih dari 100 (mustahil); keduanya ditangani oleh pemilihan predikat |
 
-## 6. Masalah yang Masih Terbuka
+## 4. Masalah terbuka (hapus yang sudah diperbaiki)
 
-- Kode terakhir masih memakai `scanf`, sehingga validasi (V1 sampai V9) baru terpenuhi setelah `scanf` diganti `inputAngka` dan `inputTeks`.
-- Input `nilaiUAS` masih ada di kode uji dan akan dihapus saat fitur kebutuhan UAS dibuat.
+- Pesan untuk predikat E bertuliskan "sudah aman", padahal E biasanya berarti tidak lulus. Perlu pesan khusus.
+- Jumlah mata kuliah dan jumlah tugas: periksa bahwa rentang input tidak meloloskan angka 0.
+- Menu berulang belum ada, jadi program selesai setelah rekap.

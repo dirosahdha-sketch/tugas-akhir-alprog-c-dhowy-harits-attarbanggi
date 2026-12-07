@@ -1,102 +1,75 @@
-# Catatan Proses Pembuatan Program
+# Catatan Proses
 
-**Terakhir diperbarui:** 6 Desember 2026
+## 1. Metode kerja
 
-## 1. Metode Pengerjaan
+Program dikerjakan bertahap dengan pola **coding, pengujian, coding, pengujian**. Setiap langkah punya checkpoint: lanjut hanya bila uji lulus, dan versi yang berhasil disimpan sebagai cadangan. Bagian baru dicoba lebih dulu di program kecil terpisah, baru ditempel ke program besar sedikit demi sedikit.
 
-Program dikerjakan bertahap dengan pola **coding, pengujian, coding, pengujian**. Setiap langkah punya checkpoint: lanjut hanya bila uji lulus, dan versi yang berhasil disalin sebagai cadangan (`v1.c`, `v2.c`, ...). Program dikompilasi dengan `gcc -Wall -Wextra` agar warning ikut terbaca sebagai petunjuk.
+## 2. Linimasa
 
-## 2. Rancangan
-
-### Alur program
-
-Program berjalan dalam satu menu yang berulang: tampilkan menu, input pilihan, validasi pilihan, jalankan fitur, kembali ke menu, sampai pengguna memilih keluar.
-
-### Struktur data
-
-```c
-struct matkul {
-    char  namaMatkul[50];
-    float nilaiUTS;       int bobotUTS;       float nilaiTotalUTS;
-    float nilaiUAS;       int bobotUAS;       float nilaiTotalUAS;
-    float nilaiTugas[10]; int jumlahNilaiTugas; int bobotTugas; float nilaiTotalTugas;
-    float nilaiKehadiran; int bobotKehadiran; float nilaiTotalKehadiran;
-    float nilaiTotal;
-};
-```
-
-Basis data berupa array `struct matkul`. Rancangan lanjutan memakai `struct Grade` (huruf, batas minimal, bobot IPK) sebagai tabel konversi.
-
-### Fungsi
-
-| Fungsi | Tugas | Status |
+| Tahap | Kegiatan | Hasil |
 |---|---|---|
-| `rataRata()` | rata-rata nilai tugas | selesai |
-| `bobotSatuNilai()` | nilai × bobot / 100 | selesai |
-| `inputAngka()` | validasi angka dalam rentang | dirancang, belum dipasang di program utama |
-| `inputTeks()` | validasi teks tidak kosong | dirancang, belum dipasang |
-| `inputBobot()` | input bobot dan cek total = 100 | dirancang, belum dipasang |
-| `hitungKebutuhanUAS()` | rumus UAS yang dibutuhkan | belum |
-| `urutkanPrioritas()` | sorting | belum |
-| `cariMataKuliah()` | searching | belum |
-| `tampilRekap()` | rekap komponen | belum |
+| Ide | menentukan masalah (prioritas belajar UAS), rumus, struct, fungsi, flowchart | rancangan awal |
+| Draf kode | menulis struct dan input mata kuliah sendiri | berjalan, tetapi ada beberapa kesalahan (bagian 3) |
+| Perbaikan dasar | memperbaiki loop, tipe data, cara cetak, cara hitung | nilai per komponen dan nilai akhir sesuai hitungan manual |
+| Validasi | merancang `inputAngka` dengan `while`, cek total bobot 100 | input salah ditolak dan diulang |
+| Penyederhanaan | meminta penjelasan dan kode yang lebih sederhana, dipecah jadi potongan kecil | program kecil untuk validator, rumus, dan loop predikat |
+| Kebutuhan UAS | menghapus input nilai UAS, menambah tabel grade dan loop predikat | nilai sementara dan UAS dibutuhkan benar (4 mata kuliah) |
+| Sorting | bubble sort `urutkanPrioritas` | urutan elektr, alpro, ranglis, pai sesuai harapan |
+| Filtering | mengganti searching nama menjadi filtering nilai di bawah 60 | `tampilRekap` dengan batas tetap `TARGET_KOMPONEN` |
+| Berikutnya | menu berulang, skala nilai kampus, pesan predikat E, dokumentasi final | direncanakan (v9) |
 
-## 3. Tahapan yang Sudah Dikerjakan
+Penomoran versi mengikuti checkpoint yang dianjurkan: v4 (validasi), v5 (nilai sementara tanpa UAS), v6 (kebutuhan UAS), v7 (sorting), v8 (filtering). [Sesuaikan dengan nama file milikmu.]
 
-| Tahap | Isi | Hasil |
-|---|---|---|
-| 1 | struct dan input satu mata kuliah | berjalan, tetapi ditemukan beberapa kesalahan (lihat bagian 4) |
-| 2 | fungsi `rataRata` dan `bobotSatuNilai` | berjalan setelah perbaikan tipe data |
-| 3 | perhitungan nilai total per komponen | sedang diperbaiki (lihat bagian 4, kelompok C) |
-| 4 | validasi input | rancangan sudah ada, belum diterapkan |
-| 5 sampai 8 | hitung kebutuhan UAS, sorting, searching, rekap, menu | belum dikerjakan |
-
-## 4. Catatan Kesalahan dan Perbaikan
+## 3. Catatan kendala dan perbaikan
 
 ### Kelompok A: input dan struktur
 
 | No | Gejala | Penyebab | Perbaikan |
 |---|---|---|---|
-| 1 | Data tugas masuk ke mata kuliah yang salah | `for(int i...)` di dalam loop mata kuliah menimpa variabel `i` | gunakan nama berbeda (`j`) untuk loop dalam |
+| 1 | Nilai tugas tersimpan di mata kuliah yang salah | `for(int i...)` di dalam loop mata kuliah menimpa variabel `i` | gunakan nama berbeda (`j`) untuk loop dalam |
 | 2 | Bobot UTS berubah, bobot UAS berisi angka acak | bobot UAS dibaca ke `bobotUTS` | baca ke `bobotUAS` |
-| 3 | Bobot UAS berisi angka acak (kasus lain) | pertanyaan bobot UAS terlewat saat bobot dipindahkan ke atas | tambahkan input `bobotUAS` |
-| 4 | Program menerima satu nilai tugas lebih banyak dari jumlah | nilai pertama dibaca sebelum jumlah ditanya, lalu loop berjalan sejumlah penuh | tanya jumlah dulu, lalu satu loop `j = 0` sampai `jumlah - 1` |
-| 5 | Risiko menulis di luar array | jumlah tugas tidak dibatasi, padahal array hanya 10 | batasi jumlah 1 sampai 10 |
-| 6 | Nama "Basis Data" terpotong dan input berikutnya kacau | `scanf("%s")` berhenti di spasi | gunakan `fgets` (fungsi `inputTeks`) |
+| 3 | Bobot UAS berisi angka acak (kasus lain) | pertanyaan bobot UAS terlewat saat bobot dipindah ke atas | tambahkan input `bobotUAS` |
+| 4 | Program menerima satu nilai tugas lebih banyak dari jumlah | nilai pertama dibaca sebelum jumlah ditanya, lalu loop berjalan sejumlah penuh | tanya jumlah dulu, lalu satu loop dari 0 |
+| 5 | Risiko menulis di luar array | jumlah tugas tidak dibatasi | batasi sesuai ukuran array |
+| 6 | Nama "Basis Data" terpotong dan input berikutnya kacau | `scanf("%s")` berhenti di spasi | `scanf(" %49[^\n]", ...)` |
+| 7 | Pertanyaan harus dijawab dua kali | `inputAngka` dipasang tetapi `scanf` lama tidak dihapus | satu pertanyaan = satu pembacaan |
+| 8 | Bobot tidak ditanya untuk mata kuliah ke-2 | penghitung `totalBobot` dibuat sekali dan tidak di-reset | `totalBobot = 0` di awal tiap putaran mata kuliah |
 
 ### Kelompok B: perhitungan dan tampilan
 
 | No | Gejala | Penyebab | Perbaikan |
 |---|---|---|---|
-| 7 | Rata-rata tugas 72 padahal seharusnya 72,5 | total bertipe `int` dan pembagian bilangan bulat | total bertipe `float` |
-| 8 | Nilai desimal terpotong saat masuk fungsi | parameter `bobotSatuNilai` bertipe `int` | ubah ke `float` |
-| 9 | Seluruh nilai tercetak `0` padahal input benar | `printf` memakai `%d` untuk nilai `float` | gunakan `%.2f` |
-| 10 | Teks rapor menyambung dalam satu baris, label ganda "Nilai UTS" | tidak ada `\n` dan label salah salin | tambahkan `\n` dan perbaiki label |
+| 9 | Rata-rata tugas 72 padahal seharusnya 72,5 | total bertipe `int`, pembagian bilangan bulat | total bertipe `float` |
+| 10 | Nilai desimal terpotong masuk fungsi | parameter `bobotSatuNilai` bertipe `int` | ubah ke `float` |
+| 11 | Semua nilai tercetak `0` | `printf` memakai `%d` untuk nilai `float` | gunakan `%.2f` |
+| 12 | Teks rapor menyambung, label ganda | tidak ada `\n`, label salah salin | tambah `\n`, perbaiki label |
+| 13 | Nilai kehadiran menimpa nilai UTS | baris disalin dari UTS tetapi nama field tidak diganti | tulis ke `nilaiTotalKehadiran` |
+| 14 | Peringatan tipe saat menghitung total tugas | array dikirim ke fungsi yang meminta satu `float` | kirim `rataRata(...)` |
+| 15 | Peringatan di tabel grade | `'E'` (satu karakter) bercampur dengan `"A"` (teks) | semua isi memakai kutip dua |
 
-### Kelompok C: kesalahan salin-tempel dan tipe argumen
+### Kelompok C: desain
 
-| No | Gejala | Penyebab | Perbaikan |
-|---|---|---|---|
-| 11 | Nilai kehadiran menimpa nilai UTS, total kehadiran berisi angka acak | baris disalin dari UTS tetapi nama field tidak diganti (`nilaiTotalUTS`) | tulis ke `nilaiTotalKehadiran` |
-| 12 | Peringatan tipe saat menghitung total tugas | array `nilaiTugas` dikirim ke fungsi yang meminta satu `float` | kirim `rataRata(nilaiTugas, jumlahNilaiTugas)` |
+| No | Masalah | Keputusan |
+|---|---|---|
+| 16 | Program meminta nilai UAS, padahal tujuannya mencari nilai UAS | input nilai UAS dihapus; yang disimpan hanya bobotnya |
 
-**Pelajaran:** setelah menyalin sebuah baris, baca ulang setiap nama field satu per satu. Warning compiler sering menunjuk langsung ke penyebab (contohnya nomor 9 dan 12).
+**Pelajaran utama:**
+- Setelah menyalin sebuah baris, baca ulang setiap nama field satu per satu (kendala 3, 13).
+- Variabel penghitung yang dipakai berulang harus di-reset di awal tiap putaran (kendala 8).
+- Warning compiler sering menunjuk langsung ke penyebab (kendala 11, 14, 15).
+- Pasang fungsi baru dengan mengganti pemanggilan lama, jangan menambah di sampingnya (kendala 7).
 
-## 5. Keputusan Desain
+## 4. Keputusan desain
 
 | Keputusan | Alasan |
 |---|---|
-| Validasi memakai `fgets` + `strtod`, bukan `scanf` | `scanf` meninggalkan huruf di buffer saat input salah dan bisa membuat program berputar tanpa henti |
-| Validasi memakai `while` / `do-while`, bukan `if` | `if` hanya memeriksa sekali dan input salah tetap dipakai; `while` mengulang sampai benar |
-| Dua lapis validasi bobot | `inputAngka` menjaga tiap angka (0 sampai 100), `do-while` menjaga total bobot = 100 |
-| Fungsi pengisi struct menerima pointer (`struct matkul *`) | agar data di `main` ikut berubah, bukan salinannya |
-| Array ukuran tetap (`MAX_MK`) menggantikan array ukuran variabel | ukuran bisa divalidasi, tidak bergantung input yang belum dicek |
-| Input `nilaiUAS` akan dihapus | program ini mencari nilai UAS yang dibutuhkan, jadi UAS tidak boleh diminta sebagai input; yang disimpan hanya bobotnya |
-| Struct komponen tetap (UTS, tugas, kehadiran) dipertahankan | cukup untuk kebutuhan sekarang; alternatif komponen fleksibel dicatat sebagai pengembangan |
-
-## 6. Langkah Berikutnya
-
-1. Pasang `inputAngka`, `inputTeks`, dan `inputBobot` menggantikan semua `scanf`; uji kasus V1 sampai V9 di `pengujian.md`.
-2. Hapus input `nilaiUAS`, tambah tabel grade, dan buat `hitungKebutuhanUAS()`; uji dengan Data C.
-3. Buat sorting, searching, rekap, lalu menu berulang dengan pilihan keluar.
-4. Isi kolom hasil aktual di `pengujian.md` dan perbarui status di `usulan-masalah.md`.
+| Validasi memakai `while`, bukan `if` | `if` hanya memeriksa sekali dan input salah tetap terpakai |
+| Dua lapis validasi bobot | `inputAngka` menjaga tiap angka (0 sampai 100), `while` menjaga total bobot = 100 |
+| Validator disederhanakan menjadi `scanf` + `while` + `getchar` | lebih mudah dipahami dibanding versi yang memakai fungsi baca baris dan konversi; konsekuensinya input seperti `12abc` diterima sebagai 12 |
+| Bobot UAS minimal 1 | bobot 0 membuat rumus membagi dengan nol |
+| Tabel grade berupa dua array paralel | sederhana; ganti skala cukup mengubah isi array dan `JML_GRADE` |
+| Pencarian predikat dengan loop `while` dari predikat tertinggi | menghasilkan predikat tertinggi yang masih mungkin dicapai |
+| Bubble sort dengan variabel `temp` bertipe `struct` | satu baris menyalin seluruh data satu mata kuliah |
+| Searching diganti filtering | tujuan program adalah rekap semua nilai yang perlu diperbaiki, bukan mencari satu mata kuliah; filtering adalah linear search yang tidak berhenti di temuan pertama |
+| Batas rekap tetap 60 lewat `#define TARGET_KOMPONEN 60` | permintaan pengguna; fungsi `tampilRekap` menerima batas sebagai parameter, jadi mudah diganti |
+| Kode dibuat sederhana | agar mudah dipahami dan dipelajari |
