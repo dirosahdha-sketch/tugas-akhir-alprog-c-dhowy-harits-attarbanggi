@@ -53,7 +53,7 @@ void tampilNilai(struct matkul m){
 
     printf("  Rata-rata tugas (bobot %d%%) : %.2f\n", m.bobotTugas, rataRata(m.nilaiTugas, m.jumlahNilaiTugas));
     printf("  Kehadiran (bobot %d%%) : %.2f\n", m.bobotKehadiran, m.nilaiKehadiran);
-    printf("  UAS (bobot %d%%) : belum ada, ini yang dicari\n", m.bobotUAS);
+    printf("  UAS (bobot %d%%)\n", m.bobotUAS);
 }
 
 void tampilRekap(struct matkul data[], int jumlah, float target){
@@ -69,13 +69,6 @@ void tampilRekap(struct matkul data[], int jumlah, float target){
         if (data[i].nilaiUTS < target){
             printf("  Nilai UTS perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
                    data[i].nilaiUTS);
-            jumlahKurang = jumlahKurang + 1;
-        }
-
-        rt = rataRata(data[i].nilaiTugas, data[i].jumlahNilaiTugas);
-        if (rt < target){
-            printf("  Rata-rata tugas perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
-                   rt);
             jumlahKurang = jumlahKurang + 1;
         }
 
@@ -105,11 +98,22 @@ void tampilHasil(struct matkul m, int nomor){
     printf("\nPrioritas ke-%d : %s\n", nomor, m.namaMatkul);
     printf("Nilai sementara (tanpa UAS) : %.2f\n", m.nilaiSementara);
 
-    if (m.uasDibutuhkan <= 0) {
-        printf("Predikat %s sudah aman, UAS tidak perlu nilai tinggi.\n", namaGrade[g]);
-    } else {
+    if (m.uasDibutuhkan > 100) {
+        printf("Target predikat %s tidak dapat dicapai.\n", namaGrade[g]);
+    }
+    else if (m.uasDibutuhkan <= 0) {
+        printf("Predikat %s sudah aman.\n", namaGrade[g]);
+    }
+    else {
         printf("Kamu membutuhkan nilai UAS %.2f untuk mendapat predikat %s\n",
-               m.uasDibutuhkan, namaGrade[g]);
+            m.uasDibutuhkan, namaGrade[g]);
+    }
+}
+
+void tampilSemuaMatkul(struct matkul data[], int jumlah) {
+    for (int i = 0; i < jumlah; i++) {
+        printf("\nMata Kuliah: %s\n", data[i].namaMatkul);
+        tampilNilai(data[i]);
     }
 }
 
@@ -164,7 +168,7 @@ float inputAngka(float min, float max) {
 }
 
 int main(){
-    struct matkul matakul[10];
+    struct matkul matakul[20];
     int jumlahMatkul = 0;
     int pilihan = -1;
     int totalBobot;
@@ -183,16 +187,17 @@ int main(){
         printf("2. Lihat urutan prioritas belajar\n");
         printf("3. Rekap nilai yang perlu diperbaiki\n");
         printf("4. Cari mata kuliah\n");
+        printf("5. Lihat data yang telah diinput\n");
         printf("0. Keluar\n");
         printf("Pilihan : ");
-        pilihan = inputAngka(0, 4);
+        pilihan = inputAngka(0, 5);
 
         if (pilihan == 1){
 
-            sisa = 10 - jumlahMatkul;
+            sisa = 20 - jumlahMatkul;
 
             if (sisa == 0){
-                printf("\nData penuh (maksimal 10 mata kuliah).\n");
+                printf("\nData penuh (maksimal 20 mata kuliah).\n");
             } else {
                 printf("\nBerapa mata kuliah yang ingin ditambahkan (1-%d) : ", sisa);
                 jumlahTambah = inputAngka(1, sisa);
@@ -279,7 +284,7 @@ int main(){
                 tampilRekap(matakul, jumlahMatkul, TARGET_KOMPONEN);
             }
 
-                } else if (pilihan == 4){
+        } else if (pilihan == 4){
 
             if (jumlahMatkul == 0){
                 printf("\nBelum ada data. Pilih menu 1 dulu.\n");
@@ -298,10 +303,17 @@ int main(){
                     tampilNilai(matakul[posisi]);
                     tampilRekap(&matakul[posisi], 1, TARGET_KOMPONEN);
                 }
-            }
+            } 
 
+        } else if (pilihan == 5){
+
+            if (jumlahMatkul == 0){
+                printf("\nBelum ada data. Pilih menu 1 dulu.\n");
+            } else {
+                tampilSemuaMatkul(matakul, jumlahMatkul);
+            }
         } else {
-            printf("\nTerima kasih, program selesai.\n");
+        printf("\nTerima kasih, program selesai.\n");
         }
     }
 
