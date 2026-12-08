@@ -137,7 +137,7 @@ Hasil perhitungan empat mata kuliah di atas sesuai dengan hitungan manual, begit
 | [`laporan.md`](laporan.md) | laporan proyek: pendahuluan, metode, implementasi, hasil, pemenuhan syarat, batasan |
 | [`pengujian.md`](pengujian.md) | data uji, kasus uji, hasil, dan batasan program |
 | [`catatan-proses.md`](catatan-proses.md) | metode kerja, daftar kendala dan perbaikan, keputusan desain |
-| [`penggunaan-ai.md`](penggunaan-ai.md) | pernyataan bantuan AI dan pembagian peran |
+| [`penggunaan-ai.md`](penggunaan-ai.md) | pernyataan bantuan AI |
 
 ## 9. Penggunaan AI
 

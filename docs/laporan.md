@@ -1,114 +1,84 @@
-# Laporan Proyek: Sistem Penentu Prioritas Belajar UAS
+# Laporan Akhir: Sistem Penentu Prioritas Belajar UAS
 
 Nama / NIM: Dhowy Harits Attarbanggi (2605580)
 Kelas : 1B MKB
 
-## 1. Pendahuluan
+## 1. Analisis masalah
 
-### 1.1 Latar belakang
-Menjelang UAS, mahasiswa harus membagi waktu belajar untuk beberapa mata kuliah. Nilai komponen lain (UTS, tugas, kehadiran) sudah diketahui, tetapi nilai UAS yang dibutuhkan untuk predikat tertentu tidak langsung terlihat. Program ini menghitungnya dan menjadikannya dasar urutan prioritas belajar.
+Menjelang UAS, mahasiswa harus membagi waktu belajar untuk beberapa mata kuliah. Nilai UTS, tugas, dan kehadiran sudah diketahui, tetapi nilai UAS yang dibutuhkan untuk predikat tertentu tidak langsung terlihat. Akibatnya waktu belajar dibagi rata atau mengikuti perasaan. Program ini menghitung nilai UAS yang dibutuhkan, mengurutkan mata kuliah dari yang paling berat, dan menunjukkan nilai komponen yang masih rendah.
 
-### 1.2 Rumusan masalah
-1. Berapa nilai UAS yang dibutuhkan untuk mendapat predikat tertinggi yang masih mungkin pada tiap mata kuliah?
-2. Mata kuliah mana yang perlu diprioritaskan?
-3. Nilai komponen mana yang masih di bawah target dan perlu diperbaiki?
+## 2. Bukti empathize
 
-### 1.3 Tujuan
-Membuat aplikasi terminal sederhana (bahasa C) yang menjawab ketiga pertanyaan tersebut, dengan basis data array/struct, sorting, searching, validasi input, dan program yang berjalan sampai pengguna memilih keluar.
+- **Dari pengguna:** [ISI: ringkasan wawancara atau pengamatan 2 sampai 3 mahasiswa, atau pengalaman sendiri: bagaimana mereka menentukan prioritas belajar dan kesulitan yang disebut.]
+- **Dari contoh hitungan:** nilai sementara yang lebih tinggi tidak berarti kebutuhan UAS lebih rendah. Elektro bernilai sementara 62,50 tetapi butuh UAS 91,67 (untuk A), sedangkan ranglis bernilai sementara 50,00 tetapi hanya butuh UAS 80,00. Kebutuhan bergantung pada bobot UAS dan predikat yang dituju, sehingga sulit ditebak tanpa menghitung.
 
-## 2. Metode perhitungan
+## 3. Solusi dan batasan
 
-```
-nilaiSementara = Σ (nilai komponen × bobot / 100)      (tanpa UAS)
-UAS dibutuhkan = (batas predikat − nilaiSementara) / (bobotUAS / 100)
-```
+Aplikasi terminal berbahasa C dengan menu berulang: (1) tambah mata kuliah, (2) lihat urutan prioritas, (3) rekap nilai di bawah 60, (4) cari mata kuliah, (0) keluar. Nilai UAS tidak diminta sebagai input karena justru itu yang dicari.
 
-Aturan:
-- Predikat dicoba dari yang tertinggi. Berhenti pada predikat pertama yang UAS-nya tidak lebih dari 100.
-- UAS dibutuhkan ≤ 0 berarti predikat itu sudah aman tanpa UAS.
-- Rekap memakai batas tetap 60: nilai komponen yang kurang dari 60 dicetak sebagai "perlu diperbaiki" (nilai tepat 60 tidak dianggap kurang).
+**Batasan:**
+- Skala predikat: A ≥ 90, B ≥ 80, C ≥ 60, D ≥ 40 (diubah di tiga baris kode jika kampus berbeda).
+- Maksimal 10 mata kuliah, 20 nilai tugas per mata kuliah, nama maksimal 49 karakter.
+- Total bobot harus 100, bobot UAS minimal 1, angka desimal memakai titik.
+- Data hilang saat program ditutup.
+- Pencarian harus persis sama (huruf besar-kecil dianggap berbeda); nama kembar hanya menampilkan yang pertama.
+- Bobot dan jumlah berupa bilangan bulat (desimal dipotong).
+- Input habis tiba-tiba (Ctrl+D atau Ctrl+Z) membuat program berputar sampai dihentikan manual.
 
-Tabel predikat yang dipakai : A ≥ 85, B ≥ 70, C ≥ 55, E ≥ 0.
+## 4. Algoritma
 
-## 3. Rancangan dan implementasi
+1. **Nilai sementara** = jumlah (nilai komponen × bobot / 100) untuk UTS, rata-rata tugas, dan kehadiran.
+2. **UAS dibutuhkan** = (batas predikat − nilai sementara) / (bobot UAS / 100).
+3. **Memilih predikat:** mulai dari predikat tertinggi. Selama UAS dibutuhkan lebih dari 100 dan masih ada predikat di bawahnya, turun satu predikat dan hitung ulang. Hasil ≤ 0 berarti predikat itu sudah aman. Bila predikat terendah pun butuh lebih dari 100, program menyatakan tidak mungkin dicapai.
+4. **Sorting:** bubble sort menurun berdasarkan UAS dibutuhkan.
+5. **Rekap (filtering):** telusuri semua nilai komponen (UTS, rata-rata tugas, tiap tugas, kehadiran); yang kurang dari 60 dicetak.
+6. **Pencarian:** telusuri mata kuliah satu per satu dengan `strcmp` sampai nama sama persis.
+7. **Validasi:** `inputAngka` mengulang pertanyaan sampai input berupa angka dalam rentang tanpa karakter lain; total bobot harus tepat 100.
 
-Rancangan lengkap (pseudocode, struct, daftar fungsi) ada di `rancangan.md`. Ringkasnya:
+## 5. Rancangan data
 
-| Komponen | Implementasi |
+| Data | Bentuk |
 |---|---|
-| Basis data | array `struct matkul` (nama, bobot, nilai komponen, hasil hitung) |
-| Sorting | bubble sort menurun berdasarkan `uasDibutuhkan` (`urutkanPrioritas`) |
-| Searching | filtering: penelusuran linear atas semua data dengan syarat nilai < 60 (`tampilRekap`) |
-| Validasi | `inputAngka(min, max)` mengulang pertanyaan sampai input angka dan dalam rentang; total bobot harus tepat 100 |
-| Fungsi | `inputAngka`, `rataRata`, `bobotSatuNilai`, `hitungKebutuhanUAS`, `urutkanPrioritas`, `tampilHasil`, `tampilRekap` |
-| Perulangan program | menu berulang sampai pilih keluar [UPDATE: belum dipasang di v8, direncanakan v9] |
+| Basis data | array `struct matkul matakul[10]` |
+| Isi struct | nama, bobot dan nilai UTS, nilai tugas (array 20) dan jumlahnya, bobot dan nilai kehadiran, bobot UAS, nilai sementara, UAS dibutuhkan, nomor predikat target |
+| Tabel predikat | dua array paralel: `batasGrade` = {90, 80, 60, 40} dan `namaGrade` = {"A", "B", "C", "D"}, urut dari tertinggi |
+| Konstanta | `JML_GRADE` (jumlah predikat), `TARGET_KOMPONEN` (60) |
 
-Hal teknis yang dipilih:
-- Validasi memakai `while`, bukan `if`, karena `if` hanya memeriksa sekali dan input salah tetap terpakai.
-- Nilai UAS tidak diminta sebagai input, karena itu yang dicari program.
-- Pencarian predikat memakai tabel dua array paralel dan satu loop, sehingga skala nilai kampus mudah diganti.
+## 6. Pembagian fungsi
 
-## 4. Hasil
+| Fungsi | Tugas |
+|---|---|
+| `inputAngka` | membaca dan memvalidasi angka |
+| `rataRata` | rata-rata nilai tugas |
+| `bobotSatuNilai` | nilai × bobot / 100 |
+| `hitungKebutuhanUAS` | rumus UAS dibutuhkan |
+| `urutkanPrioritas` | sorting |
+| `cariMataKuliah` | searching nama |
+| `tampilHasil` | cetak kebutuhan UAS dan predikat |
+| `tampilNilai` | cetak nilai semua komponen satu mata kuliah |
+| `tampilRekap` | filtering nilai di bawah 60 |
+| `main` | menu berulang dan input mata kuliah |
 
-Contoh jalannya program (v8) dengan empat mata kuliah:
+## 7. Alasan memilih algoritma
 
-| Mata kuliah | Bobot UTS/UAS/Tugas/Kehadiran | Nilai UTS | Tugas | Kehadiran |
-|---|---|---|---|---|
-| Alpro | 30/40/20/10 | 60 | 70, 80 | 80 |
-| Elektro | 30/30/30/10 | 85 | 90 | 100 |
-| Ranglis | 25/50/15/10 | 100 | 100 | 100 |
-| PAI | 40/10/40/10 | 100 | 100 | 100 |
+- **Bubble sort:** data paling banyak 10, jadi kecepatan bukan masalah. Algoritmanya sederhana dan mudah dijelaskan. Sifatnya stabil, sehingga mata kuliah dengan kebutuhan sama tetap berurutan sesuai input.
+- **Linear search (pencarian nama):** data tidak terurut menurut nama (terurut menurut kebutuhan UAS), sehingga binary search tidak bisa dipakai tanpa mengurutkan ulang. Untuk 10 data, penelusuran satu per satu sudah cukup.
+- **Filtering linear (rekap):** semua nilai harus diperiksa karena yang dicari semua nilai di bawah 60, bukan satu hasil. Penelusuran tidak berhenti di temuan pertama.
 
-Hasil yang tercetak:
+## 8. Hasil pengujian
 
-```
-Prioritas ke-1 : Elektro
-Nilai sementara (tanpa UAS) : 62.50
-Kamu membutuhkan nilai UAS 75.00 untuk mendapat predikat A
+Rincian ada di `pengujian.md` (11 kasus). Contoh hasil yang sesuai hitungan manual:
 
-Prioritas ke-2 : Alpro
-Nilai sementara (tanpa UAS) : 41.00
-Kamu membutuhkan nilai UAS 72.50 untuk mendapat predikat B
-
-Prioritas ke-3 : Ranglis
-Nilai sementara (tanpa UAS) : 50.00
-Kamu membutuhkan nilai UAS 70.00 untuk mendapat predikat A
-
-Prioritas ke-4 : PAI
-Nilai sementara (tanpa UAS) : 90.00
-Predikat A sudah aman, UAS tidak perlu nilai tinggi.
-```
-
-Pembahasan: hasil sesuai hitungan manual. Alpro mendapat target B karena predikat A membutuhkan UAS 110 (mustahil). Pai paling bawah karena kebutuhannya negatif (-50), artinya predikat A sudah aman tanpa UAS. Dengan skala ini, mata kuliah yang nilai sementaranya terendah belum tentu paling berat, karena kebutuhan UAS juga bergantung pada bobot UAS dan predikat yang masih mungkin. Hasil rekap nilai di bawah 60 dan pengujian lain ada di `pengujian.md`.
-
-## 5. Pemenuhan syarat tugas
-
-| Syarat | Pemenuhan | Status |
+| Mata kuliah | Nilai sementara | Hasil |
 |---|---|---|
-| Menyelesaikan masalah nyata | prioritas belajar UAS | terpenuhi |
-| Minimal 4 fungsi | tujuh fungsi (lihat bagian 3) | terpenuhi |
-| Basis data array/struct | array `struct matkul` | terpenuhi |
-| Sorting | bubble sort `urutkanPrioritas` | terpenuhi |
-| Searching | filtering linear `tampilRekap` [KONFIRMASI dosen] | terpenuhi, menunggu konfirmasi |
-| Program berjalan sampai input keluar | menu berulang | [UPDATE] belum di v8 |
-| Validasi input | `inputAngka`, cek total bobot | terpenuhi (dengan batasan di bawah) |
+| alpro | 41,00 | UAS 97,50 untuk B |
+| elektro | 62,50 | UAS 91,67 untuk A |
+| ranglis | 50,00 | UAS 80,00 untuk A |
+| batas | 75,00 | UAS 50,00 untuk B |
+| pai | 90,00 | A sudah aman |
 
-## 6. Batasan
+Pengujian menemukan dua kegagalan: angka berkoma (59,99) tersimpan sebagai 59 tanpa pesan, dan kebutuhan UAS di atas 100 tampil seolah mungkin. Keduanya diperbaiki (lihat `catatan-proses.md`).
 
-- Skala predikat memakai tabel contoh; hasil hanya berlaku bila disesuaikan dengan kampus.
-- Maksimal 10 mata kuliah dan 20 nilai tugas per mata kuliah.
-- Bobot berupa bilangan bulat; input desimal untuk bilangan bulat dipotong.
-- Data tersimpan di memori saja dan hilang saat program ditutup.
-- Pesan untuk predikat E ("sudah aman") bisa menyesatkan karena E biasanya berarti tidak lulus.
-- Belum ada pembulatan nilai akhir sebelum dicocokkan ke predikat.
-- Komponen penilaian tetap: UTS, tugas, kehadiran, UAS.
+## 9. Lampiran
 
-## 7. Kesimpulan dan pengembangan
-
-Program menjawab ketiga rumusan masalah: menghitung UAS yang dibutuhkan, mengurutkan prioritas, dan merekap nilai komponen yang perlu diperbaiki. Pengembangan lanjutan: menu berulang (v9), skala nilai kampus yang sebenarnya, perbaikan pesan predikat E, penyimpanan data ke file, prioritas yang mempertimbangkan SKS, dan komponen yang dapat diatur pengguna.
-
-## 8. Lampiran
-
-- Kode: https://github.com/dirosahdha-sketch/tugas-akhir-alprog-c-dhowy-harits-attarbanggi
-- Tautan video: 
-- Dokumen terkait: `usulan-masalah.md`, `rancangan.md`, `pengujian.md`, `catatan-proses.md`, `penggunaan-ai.md`
+Kode: `kode/v11.c` | Video: [ISI] | Dokumen lain: `usulan-masalah.md`, `rancangan.md`, `pengujian.md`, `catatan-proses.md`, `penggunaan-ai.md`, `README.md`

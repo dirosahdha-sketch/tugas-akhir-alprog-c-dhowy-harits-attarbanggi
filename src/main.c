@@ -30,8 +30,8 @@ struct matkul {
 
 };
 
-float batasGrade[4] = {85, 70, 55, 0};
-char  namaGrade[4][3] = {"A", "B", "C", "E"};
+float batasGrade[JML_GRADE] = {90, 80, 60, 40};
+char  namaGrade[JML_GRADE][3] = {"A", "B", "C", "D"};
 char cari[50];
 int posisi;
 float target;
@@ -41,6 +41,19 @@ float rataRata(float data[], int length){
     float total = 0;
     for (int i = 0; i < length; i++) total += data[i];
     return total / length;
+}
+
+void tampilNilai(struct matkul m){
+    printf("\nNilai komponen:\n");
+    printf("  UTS (bobot %d%%) : %.2f\n", m.bobotUTS, m.nilaiUTS);
+
+    for (int j = 0; j < m.jumlahNilaiTugas; j++){
+        printf("  Tugas ke-%d : %.2f\n", j + 1, m.nilaiTugas[j]);
+    }
+
+    printf("  Rata-rata tugas (bobot %d%%) : %.2f\n", m.bobotTugas, rataRata(m.nilaiTugas, m.jumlahNilaiTugas));
+    printf("  Kehadiran (bobot %d%%) : %.2f\n", m.bobotKehadiran, m.nilaiKehadiran);
+    printf("  UAS (bobot %d%%) : belum ada, ini yang dicari\n", m.bobotUAS);
 }
 
 void tampilRekap(struct matkul data[], int jumlah, float target){
@@ -54,29 +67,29 @@ void tampilRekap(struct matkul data[], int jumlah, float target){
         printf("\nMata Kuliah : %s\n", data[i].namaMatkul);
 
         if (data[i].nilaiUTS < target){
-            printf("  Nilai UTS perlu diperbaiki karena belum mencapai target (nilai %.2f, kurang %.2f)\n",
-                   data[i].nilaiUTS, target - data[i].nilaiUTS);
+            printf("  Nilai UTS perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
+                   data[i].nilaiUTS);
             jumlahKurang = jumlahKurang + 1;
         }
 
         rt = rataRata(data[i].nilaiTugas, data[i].jumlahNilaiTugas);
         if (rt < target){
-            printf("  Rata-rata tugas perlu diperbaiki karena belum mencapai target (nilai %.2f, kurang %.2f)\n",
-                   rt, target - rt);
+            printf("  Rata-rata tugas perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
+                   rt);
             jumlahKurang = jumlahKurang + 1;
         }
 
         for (int j = 0; j < data[i].jumlahNilaiTugas; j++){
             if (data[i].nilaiTugas[j] < target){
-                printf("  Tugas ke-%d perlu diperbaiki karena belum mencapai target (nilai %.2f, kurang %.2f)\n",
-                       j + 1, data[i].nilaiTugas[j], target - data[i].nilaiTugas[j]);
+                printf("  Tugas ke-%d perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
+                       j + 1, data[i].nilaiTugas[j]);
                 jumlahKurang = jumlahKurang + 1;
             }
         }
 
         if (data[i].nilaiKehadiran < target){
-            printf("  Nilai kehadiran perlu diperbaiki karena belum mencapai target (nilai %.2f, kurang %.2f)\n",
-                   data[i].nilaiKehadiran, target - data[i].nilaiKehadiran);
+            printf("  Nilai kehadiran perlu diperbaiki karena belum mencapai target (nilai %.2f)\n",
+                   data[i].nilaiKehadiran);
             jumlahKurang = jumlahKurang + 1;
         }
 
@@ -146,7 +159,7 @@ float inputAngka(float min, float max) {
         while (getchar() != '\n');
         hasil = scanf("%f", &nilai);
     }
-    while (getchar() != '\n');    /* buang sisa ketikan setelah input benar */
+    while (getchar() != '\n');    
     return nilai;
 }
 
@@ -266,7 +279,7 @@ int main(){
                 tampilRekap(matakul, jumlahMatkul, TARGET_KOMPONEN);
             }
 
-        } else if (pilihan == 4){
+                } else if (pilihan == 4){
 
             if (jumlahMatkul == 0){
                 printf("\nBelum ada data. Pilih menu 1 dulu.\n");
@@ -282,6 +295,8 @@ int main(){
                     printf("Mata kuliah %s tidak ditemukan.\n", cari);
                 } else {
                     tampilHasil(matakul[posisi], posisi + 1);
+                    tampilNilai(matakul[posisi]);
+                    tampilRekap(&matakul[posisi], 1, TARGET_KOMPONEN);
                 }
             }
 

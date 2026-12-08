@@ -1,75 +1,56 @@
 # Catatan Proses
 
-## 1. Metode kerja
+## Ringkasan per tahap
 
-Program dikerjakan bertahap dengan pola **coding, pengujian, coding, pengujian**. Setiap langkah punya checkpoint: lanjut hanya bila uji lulus, dan versi yang berhasil disimpan sebagai cadangan. Bagian baru dicoba lebih dulu di program kecil terpisah, baru ditempel ke program besar sedikit demi sedikit.
-
-## 2. Linimasa
-
-| Tahap | Kegiatan | Hasil |
-|---|---|---|
-| Ide | menentukan masalah (prioritas belajar UAS), rumus, struct, fungsi, flowchart | rancangan awal |
-| Draf kode | menulis struct dan input mata kuliah sendiri | berjalan, tetapi ada beberapa kesalahan (bagian 3) |
-| Perbaikan dasar | memperbaiki loop, tipe data, cara cetak, cara hitung | nilai per komponen dan nilai akhir sesuai hitungan manual |
-| Validasi | merancang `inputAngka` dengan `while`, cek total bobot 100 | input salah ditolak dan diulang |
-| Penyederhanaan | meminta penjelasan dan kode yang lebih sederhana, dipecah jadi potongan kecil | program kecil untuk validator, rumus, dan loop predikat |
-| Kebutuhan UAS | menghapus input nilai UAS, menambah tabel grade dan loop predikat | nilai sementara dan UAS dibutuhkan benar (4 mata kuliah) |
-| Sorting | bubble sort `urutkanPrioritas` | urutan elektr, alpro, ranglis, pai sesuai harapan |
-| Filtering | mengganti searching nama menjadi filtering nilai di bawah 60 | `tampilRekap` dengan batas tetap `TARGET_KOMPONEN` |
-| Berikutnya | menu berulang, skala nilai kampus, pesan predikat E, dokumentasi final | direncanakan (v9) |
-
-Penomoran versi mengikuti checkpoint yang dianjurkan: v4 (validasi), v5 (nilai sementara tanpa UAS), v6 (kebutuhan UAS), v7 (sorting), v8 (filtering). [Sesuaikan dengan nama file milikmu.]
-
-## 3. Catatan kendala dan perbaikan
-
-### Kelompok A: input dan struktur
-
-| No | Gejala | Penyebab | Perbaikan |
+| Tahap | Pekerjaan | Kendala / keputusan | Perubahan |
 |---|---|---|---|
-| 1 | Nilai tugas tersimpan di mata kuliah yang salah | `for(int i...)` di dalam loop mata kuliah menimpa variabel `i` | gunakan nama berbeda (`j`) untuk loop dalam |
-| 2 | Bobot UTS berubah, bobot UAS berisi angka acak | bobot UAS dibaca ke `bobotUTS` | baca ke `bobotUAS` |
-| 3 | Bobot UAS berisi angka acak (kasus lain) | pertanyaan bobot UAS terlewat saat bobot dipindah ke atas | tambahkan input `bobotUAS` |
-| 4 | Program menerima satu nilai tugas lebih banyak dari jumlah | nilai pertama dibaca sebelum jumlah ditanya, lalu loop berjalan sejumlah penuh | tanya jumlah dulu, lalu satu loop dari 0 |
-| 5 | Risiko menulis di luar array | jumlah tugas tidak dibatasi | batasi sesuai ukuran array |
-| 6 | Nama "Basis Data" terpotong dan input berikutnya kacau | `scanf("%s")` berhenti di spasi | `scanf(" %49[^\n]", ...)` |
-| 7 | Pertanyaan harus dijawab dua kali | `inputAngka` dipasang tetapi `scanf` lama tidak dihapus | satu pertanyaan = satu pembacaan |
-| 8 | Bobot tidak ditanya untuk mata kuliah ke-2 | penghitung `totalBobot` dibuat sekali dan tidak di-reset | `totalBobot = 0` di awal tiap putaran mata kuliah |
+| 1. Ide dan rancangan | Menentukan masalah (prioritas belajar UAS), rumus UAS dibutuhkan, struct, daftar fungsi, flowchart | Keputusan: nilai UAS tidak diminta sebagai input karena itu yang dicari; basis data berupa array struct | Rancangan awal |
+| 2. Draf kode dan perbaikan dasar (v1 sampai v3) | Menulis struct dan input mata kuliah, menghitung nilai per komponen | Nilai tercetak 0; variabel `i` tertimpa di loop tugas; bobot UAS masuk ke `bobotUTS`; hasil kehadiran masuk ke field UTS | `%d` menjadi `%.2f`; loop dalam memakai `j`; field diperbaiki (cuplikan 1) |
+| 3. Validasi input (v4) | Membuat `inputAngka` dengan `while`; cek total bobot 100 | Pertanyaan harus dijawab dua kali karena `scanf` lama tidak dihapus; `totalBobot` tidak di-reset untuk mata kuliah ke-2. Keputusan: kode dibuat lebih sederhana agar mudah dipahami | `scanf` diganti `inputAngka`; `totalBobot = 0` di awal tiap mata kuliah |
+| 4. Kebutuhan UAS (v5 dan v6) | Menghapus input nilai UAS, menambah tabel predikat dan loop pencarian predikat | Isi `namaGrade` bercampur kutip satu dan dua (`'E'`) | Semua isi memakai kutip dua; `nilaiSementara`, `uasDibutuhkan`, `indeksGrade` ditambahkan ke struct |
+| 5. Sorting dan filtering (v7 dan v8) | Bubble sort `urutkanPrioritas`; rekap nilai di bawah 60 | Keputusan: searching nama diganti filtering karena yang dibutuhkan rekap semua nilai yang kurang; batas tetap 60 lewat `TARGET_KOMPONEN` | Fungsi `urutkanPrioritas` dan `tampilRekap` |
+| 6. Menu dan pencarian (v9 dan v10) | Menu berulang sampai pilih keluar; pencarian nama dengan `strcmp` | Menu 1 hanya menambah satu mata kuliah per pilihan. Keputusan: pencarian cukup cocok persis; versi yang mengabaikan huruf besar-kecil dibatalkan karena terlalu rumit | Menu 1 menanyakan jumlah lalu mengulang input; fungsi `cariMataKuliah` |
+| 7. Detail menu 4 (v11) | Hasil pencarian menampilkan nilai komponen dan rekap mata kuliah itu | Keputusan: rekap satu mata kuliah memakai ulang `tampilRekap` agar tidak menulis kode filter dua kali | Fungsi `tampilNilai`; pemanggilan `tampilRekap(&matakul[posisi], 1, TARGET_KOMPONEN)` |
+| 8. Uji dan debug akhir | Menjalankan sembilan data uji, termasuk kasus tepi; skala predikat diganti A 90, B 80, C 60, D 40 | Dua kegagalan: angka berkoma terpotong; kebutuhan UAS 160 tampil seolah mungkin (lihat `pengujian.md` no. 9 dan 10) | `inputAngka` dan `tampilHasil` diperbaiki (cuplikan 2 dan 3) |
 
-### Kelompok B: perhitungan dan tampilan
+## Cuplikan sebelum dan sesudah
 
-| No | Gejala | Penyebab | Perbaikan |
-|---|---|---|---|
-| 9 | Rata-rata tugas 72 padahal seharusnya 72,5 | total bertipe `int`, pembagian bilangan bulat | total bertipe `float` |
-| 10 | Nilai desimal terpotong masuk fungsi | parameter `bobotSatuNilai` bertipe `int` | ubah ke `float` |
-| 11 | Semua nilai tercetak `0` | `printf` memakai `%d` untuk nilai `float` | gunakan `%.2f` |
-| 12 | Teks rapor menyambung, label ganda | tidak ada `\n`, label salah salin | tambah `\n`, perbaiki label |
-| 13 | Nilai kehadiran menimpa nilai UTS | baris disalin dari UTS tetapi nama field tidak diganti | tulis ke `nilaiTotalKehadiran` |
-| 14 | Peringatan tipe saat menghitung total tugas | array dikirim ke fungsi yang meminta satu `float` | kirim `rataRata(...)` |
-| 15 | Peringatan di tabel grade | `'E'` (satu karakter) bercampur dengan `"A"` (teks) | semua isi memakai kutip dua |
+**1. Nilai tercetak 0 (tahap 2)**
 
-### Kelompok C: desain
+Sebelum:
+```c
+printf("Nilai UTS : %d\n", bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS));
+```
+Sesudah:
+```c
+printf("Nilai UTS : %.2f\n", bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS));
+```
+Penyebab: fungsi mengembalikan `float`, tetapi `%d` untuk bilangan bulat.
 
-| No | Masalah | Keputusan |
-|---|---|---|
-| 16 | Program meminta nilai UAS, padahal tujuannya mencari nilai UAS | input nilai UAS dihapus; yang disimpan hanya bobotnya |
+**2. Angka berkoma terpotong (tahap 8)**
 
-**Pelajaran utama:**
-- Setelah menyalin sebuah baris, baca ulang setiap nama field satu per satu (kendala 3, 13).
-- Variabel penghitung yang dipakai berulang harus di-reset di awal tiap putaran (kendala 8).
-- Warning compiler sering menunjuk langsung ke penyebab (kendala 11, 14, 15).
-- Pasang fungsi baru dengan mengganti pemanggilan lama, jangan menambah di sampingnya (kendala 7).
+Sebelum: `59,99` terbaca sebagai 59 dan sisa `,99` dibuang.
+```c
+hasil = scanf("%f", &nilai);
+while (hasil != 1 || nilai < min || nilai > max) { ... }
+while (getchar() != '\n');
+```
+Sesudah: setelah angka, satu karakter diperiksa; selain Enter (atau spasi) ditolak.
+```c
+hasil = scanf("%f", &nilai);
+c = getchar();
+while (c == ' ') { c = getchar(); }
+while (hasil != 1 || c != '\n' || nilai < min || nilai > max) { ... }
+```
 
-## 4. Keputusan desain
+**3. Kebutuhan UAS di atas 100 (tahap 8)**
 
-| Keputusan | Alasan |
-|---|---|
-| Validasi memakai `while`, bukan `if` | `if` hanya memeriksa sekali dan input salah tetap terpakai |
-| Dua lapis validasi bobot | `inputAngka` menjaga tiap angka (0 sampai 100), `while` menjaga total bobot = 100 |
-| Validator disederhanakan menjadi `scanf` + `while` + `getchar` | lebih mudah dipahami dibanding versi yang memakai fungsi baca baris dan konversi; konsekuensinya input seperti `12abc` diterima sebagai 12 |
-| Bobot UAS minimal 1 | bobot 0 membuat rumus membagi dengan nol |
-| Tabel grade berupa dua array paralel | sederhana; ganti skala cukup mengubah isi array dan `JML_GRADE` |
-| Pencarian predikat dengan loop `while` dari predikat tertinggi | menghasilkan predikat tertinggi yang masih mungkin dicapai |
-| Bubble sort dengan variabel `temp` bertipe `struct` | satu baris menyalin seluruh data satu mata kuliah |
-| Searching diganti filtering | tujuan program adalah rekap semua nilai yang perlu diperbaiki, bukan mencari satu mata kuliah; filtering adalah linear search yang tidak berhenti di temuan pertama |
-| Batas rekap tetap 60 lewat `#define TARGET_KOMPONEN 60` | permintaan pengguna; fungsi `tampilRekap` menerima batas sebagai parameter, jadi mudah diganti |
-| Kode dibuat sederhana | agar mudah dipahami dan dipelajari |
+Sebelum: `nol` menampilkan "butuh UAS 160.00 untuk predikat D".
+
+Sesudah: cabang baru di awal `tampilHasil`:
+```c
+if (m.uasDibutuhkan > 100) {
+    printf("Predikat %s pun tidak mungkin dicapai: butuh UAS %.2f, sedangkan nilai maksimal 100.\n",
+           namaGrade[g], m.uasDibutuhkan);
+}
+```
