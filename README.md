@@ -131,14 +131,10 @@ Hasil perhitungan empat mata kuliah di atas sesuai dengan hitungan manual, begit
 
 | Berkas | Isi |
 |---|---|
-| `kode/v8.c` | kode program |
+| `main.c` | kode program |
 | [`usulan-masalah.md`](usulan-masalah.md) | masalah, pengguna, bukti konteks, solusi, batasan, rencana data, sorting, dan searching |
 | [`rancangan.md`](rancangan.md) | flowchart, pseudocode, rancangan struct, daftar fungsi, satu kendala dan perbaikannya |
 | [`laporan.md`](laporan.md) | laporan proyek: pendahuluan, metode, implementasi, hasil, pemenuhan syarat, batasan |
 | [`pengujian.md`](pengujian.md) | data uji, kasus uji, hasil, dan batasan program |
 | [`catatan-proses.md`](catatan-proses.md) | metode kerja, daftar kendala dan perbaikan, keputusan desain |
 | [`penggunaan-ai.md`](penggunaan-ai.md) | pernyataan bantuan AI |
-
-## 9. Penggunaan AI
-
-AI (Claude, Anthropic) dipakai sebagai mentor untuk menjelaskan logika, memeriksa kode, dan memberi contoh kode yang dipasang serta diuji sendiri oleh penulis. Rincian pembagian peran ada di [`penggunaan-ai.md`](penggunaan-ai.md).
