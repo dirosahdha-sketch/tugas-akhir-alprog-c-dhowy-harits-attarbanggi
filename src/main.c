@@ -36,11 +36,63 @@ char cari[50];
 int posisi;
 float target;
 
+float inputAngka(float min, float max) {
+    float nilai = 0;
+    int hasil;
+
+    hasil = scanf("%f", &nilai);
+    while (hasil != 1 || nilai < min || nilai > max) {
+        printf("Input salah, masukkan angka %.0f sampai %.0f: ", min, max);
+        while (getchar() != '\n');
+        hasil = scanf("%f", &nilai);
+    }
+    while (getchar() != '\n');    
+    return nilai;
+}
+
+
+
 float rataRata(float data[], int length){
     if (length <= 0) return 0;
     float total = 0;
     for (int i = 0; i < length; i++) total += data[i];
     return total / length;
+}
+
+float bobotSatuNilai(float nilai, int bobotNilai){
+    float sum = nilai * (bobotNilai/100.0);
+
+    return (float)sum;
+}
+
+float hitungKebutuhanUAS(float nilaiSementara, int bobotUAS, float batasNilai){
+    float hasil;
+    hasil = (batasNilai - nilaiSementara) / (bobotUAS / 100.0);
+    return hasil;
+}
+
+void urutkanPrioritas(struct matkul data[], int jumlah){
+    struct matkul temp;
+
+    for (int i = 0; i < jumlah - 1; i++) {
+        for (int j = 0; j < jumlah - 1; j++) {
+            if (data[j].uasDibutuhkan < data[j + 1].uasDibutuhkan) {
+                temp = data[j];
+                data[j] = data[j + 1];
+                data[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int cariMataKuliah(struct matkul data[], int jumlah, char cari[]){
+    for (int i = 0; i < jumlah; i++){
+        if (strcmp(data[i].namaMatkul, cari) == 0){
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 void tampilNilai(struct matkul m){
@@ -115,56 +167,6 @@ void tampilSemuaMatkul(struct matkul data[], int jumlah) {
         printf("\nMata Kuliah: %s\n", data[i].namaMatkul);
         tampilNilai(data[i]);
     }
-}
-
-void urutkanPrioritas(struct matkul data[], int jumlah){
-    struct matkul temp;
-
-    for (int i = 0; i < jumlah - 1; i++) {
-        for (int j = 0; j < jumlah - 1; j++) {
-            if (data[j].uasDibutuhkan < data[j + 1].uasDibutuhkan) {
-                temp = data[j];
-                data[j] = data[j + 1];
-                data[j + 1] = temp;
-            }
-        }
-    }
-}
-
-int cariMataKuliah(struct matkul data[], int jumlah, char cari[]){
-    for (int i = 0; i < jumlah; i++){
-        if (strcmp(data[i].namaMatkul, cari) == 0){
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-float bobotSatuNilai(float nilai, int bobotNilai){
-    float sum = nilai * (bobotNilai/100.0);
-
-    return (float)sum;
-}
-
-float hitungKebutuhanUAS(float nilaiSementara, int bobotUAS, float batasNilai){
-    float hasil;
-    hasil = (batasNilai - nilaiSementara) / (bobotUAS / 100.0);
-    return hasil;
-}
-
-float inputAngka(float min, float max) {
-    float nilai = 0;
-    int hasil;
-
-    hasil = scanf("%f", &nilai);
-    while (hasil != 1 || nilai < min || nilai > max) {
-        printf("Input salah, masukkan angka %.0f sampai %.0f: ", min, max);
-        while (getchar() != '\n');
-        hasil = scanf("%f", &nilai);
-    }
-    while (getchar() != '\n');    
-    return nilai;
 }
 
 int main(){

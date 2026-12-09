@@ -90,21 +90,3 @@ Basis data: array `struct matkul`. Tabel predikat: dua array paralel, nomor yang
 | `tampilRekap(data, jumlah, target)` | array matkul, batas | cetak komponen di bawah batas (filtering) | selesai |
 | menu utama (di `main`) | pilihan 0 sampai 3 | perulangan sampai pilih keluar | belum (v9) |
 | simpan dan baca file | – | data tetap ada setelah program ditutup | opsional |
-
-## 4. Kode non-final yang bisa dijalankan
-
-Yang sudah bekerja di v8: input beberapa mata kuliah dengan validasi (angka dalam rentang, total bobot 100), hitung nilai sementara, hitung UAS yang dibutuhkan dan predikat target, urutan prioritas, dan rekap nilai komponen di bawah 60. Yang belum: menu berulang (program selesai setelah rekap) dan penyimpanan file.
-
-## 5. Satu kendala dan upaya perbaikan
-
-**Kendala:** semua nilai rapor tercetak `0`, padahal input sudah benar.
-
-```c
-printf("Nilai UTS : %d\n", bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS));
-```
-
-**Penyebab:** `bobotSatuNilai` mengembalikan `float`, tetapi `printf` memakai `%d` (untuk bilangan bulat). Angka desimal dan bilangan bulat dibaca dari tempat yang berbeda, sehingga yang terbaca bukan nilai yang dimaksud. Data di variabel sebenarnya sudah benar.
-
-**Perbaikan:** ganti `%d` dengan `%.2f`, dan tambahkan `\n`. Setelah itu nilai tercetak sesuai hitungan manual. Compiler sebenarnya sudah memberi warning pada baris ini saat memakai `-Wall -Wextra`.
-
-**Pelajaran:** input yang salah tampil belum tentu input yang salah simpan. Periksa dulu apakah masalahnya di penyimpanan atau di cara mencetak, dan baca warning compiler.

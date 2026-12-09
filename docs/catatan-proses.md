@@ -1,56 +1,65 @@
 # Catatan Proses
 
-## Ringkasan per tahap
+## Ringkasan per Tahap
 
-| Tahap | Pekerjaan | Kendala / keputusan | Perubahan |
-|---|---|---|---|
-| 1. Ide dan rancangan | Menentukan masalah (prioritas belajar UAS), rumus UAS dibutuhkan, struct, daftar fungsi, flowchart | Keputusan: nilai UAS tidak diminta sebagai input karena itu yang dicari; basis data berupa array struct | Rancangan awal |
-| 2. Draf kode dan perbaikan dasar (v1 sampai v3) | Menulis struct dan input mata kuliah, menghitung nilai per komponen | Nilai tercetak 0; variabel `i` tertimpa di loop tugas; bobot UAS masuk ke `bobotUTS`; hasil kehadiran masuk ke field UTS | `%d` menjadi `%.2f`; loop dalam memakai `j`; field diperbaiki (cuplikan 1) |
-| 3. Validasi input (v4) | Membuat `inputAngka` dengan `while`; cek total bobot 100 | Pertanyaan harus dijawab dua kali karena `scanf` lama tidak dihapus; `totalBobot` tidak di-reset untuk mata kuliah ke-2. Keputusan: kode dibuat lebih sederhana agar mudah dipahami | `scanf` diganti `inputAngka`; `totalBobot = 0` di awal tiap mata kuliah |
-| 4. Kebutuhan UAS (v5 dan v6) | Menghapus input nilai UAS, menambah tabel predikat dan loop pencarian predikat | Isi `namaGrade` bercampur kutip satu dan dua (`'E'`) | Semua isi memakai kutip dua; `nilaiSementara`, `uasDibutuhkan`, `indeksGrade` ditambahkan ke struct |
-| 5. Sorting dan filtering (v7 dan v8) | Bubble sort `urutkanPrioritas`; rekap nilai di bawah 60 | Keputusan: searching nama diganti filtering karena yang dibutuhkan rekap semua nilai yang kurang; batas tetap 60 lewat `TARGET_KOMPONEN` | Fungsi `urutkanPrioritas` dan `tampilRekap` |
-| 6. Menu dan pencarian (v9 dan v10) | Menu berulang sampai pilih keluar; pencarian nama dengan `strcmp` | Menu 1 hanya menambah satu mata kuliah per pilihan. Keputusan: pencarian cukup cocok persis; versi yang mengabaikan huruf besar-kecil dibatalkan karena terlalu rumit | Menu 1 menanyakan jumlah lalu mengulang input; fungsi `cariMataKuliah` |
-| 7. Detail menu 4 (v11) | Hasil pencarian menampilkan nilai komponen dan rekap mata kuliah itu | Keputusan: rekap satu mata kuliah memakai ulang `tampilRekap` agar tidak menulis kode filter dua kali | Fungsi `tampilNilai`; pemanggilan `tampilRekap(&matakul[posisi], 1, TARGET_KOMPONEN)` |
-| 8. Uji dan debug akhir | Menjalankan sembilan data uji, termasuk kasus tepi; skala predikat diganti A 90, B 80, C 60, D 40 | Dua kegagalan: angka berkoma terpotong; kebutuhan UAS 160 tampil seolah mungkin (lihat `pengujian.md` no. 9 dan 10) | `inputAngka` dan `tampilHasil` diperbaiki (cuplikan 2 dan 3) |
+**Tahap 1: Ide dan Rancangan**  
+Menentukan permasalahan yang ingin diselesaikan, yaitu penentuan prioritas belajar untuk menghadapi UAS. Menyusun rumus perhitungan nilai UAS yang dibutuhkan, struktur `struct`, daftar fungsi, dan flowchart.
 
-## Cuplikan sebelum dan sesudah
+**Tahap 2: Draf Kode dan Perbaikan Dasar (v1 sampai v3)**  
+Membuat struktur `struct`, fitur input mata kuliah, serta fungsi untuk menghitung nilai setiap komponen.
 
-**1. Nilai tercetak 0 (tahap 2)**
+    **KENDALA**
+    - Nilai tidak tampil dengan benar (tercetak 0) akibat variabel `i` tertimpa pada perulangan tugas, bobot UAS masuk ke `bobotUTS`, dan hasil perhitungan kehadiran masuk ke field UTS.
+    - Format `%d` digunakan pada nilai yang seharusnya menggunakan `%.2f`.
+    - Penggunaan variabel `j` diperlukan untuk perulangan di dalam perulangan lainnya.
 
-Sebelum:
-```c
-printf("Nilai UTS : %d\n", bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS));
-```
-Sesudah:
-```c
-printf("Nilai UTS : %.2f\n", bobotSatuNilai(matakul[i].nilaiUTS, matakul[i].bobotUTS));
-```
-Penyebab: fungsi mengembalikan `float`, tetapi `%d` untuk bilangan bulat.
+**Tahap 3: Membuat Validasi Input (v4)**  
+Membuat fungsi `inputAngka` menggunakan `while` untuk memvalidasi masukan pengguna serta memastikan total bobot mencapai 100%.
 
-**2. Angka berkoma terpotong (tahap 8)**
+    **KENDALA**
+    - Pertanyaan harus dijawab dua kali karena sisa input dari `scanf` sebelumnya belum dibersihkan.
+    - Variabel `totalBobot` tidak diatur ulang saat memasukkan mata kuliah kedua.
 
-Sebelum: `59,99` terbaca sebagai 59 dan sisa `,99` dibuang.
-```c
-hasil = scanf("%f", &nilai);
-while (hasil != 1 || nilai < min || nilai > max) { ... }
-while (getchar() != '\n');
-```
-Sesudah: setelah angka, satu karakter diperiksa; selain Enter (atau spasi) ditolak.
-```c
-hasil = scanf("%f", &nilai);
-c = getchar();
-while (c == ' ') { c = getchar(); }
-while (hasil != 1 || c != '\n' || nilai < min || nilai > max) { ... }
-```
+    **SOLUSI**
+    - Mengganti penggunaan `scanf` dengan fungsi `inputAngka`.
+    - Mengatur ulang `totalBobot = 0` pada awal proses input setiap mata kuliah.
 
-**3. Kebutuhan UAS di atas 100 (tahap 8)**
+**Tahap 4: Menambahkan Fungsi Perhitungan Kebutuhan UAS (v5 dan v6)**  
+Menghapus input nilai UAS, menambahkan tabel predikat, serta membuat perulangan untuk mencari predikat berdasarkan nilai yang diperoleh.
 
-Sebelum: `nol` menampilkan "butuh UAS 160.00 untuk predikat D".
+    **KENDALA**
+    - Penulisan isi `namaGrade` mencampurkan tanda kutip satu dan dua, seperti `'E'`.
 
-Sesudah: cabang baru di awal `tampilHasil`:
-```c
-if (m.uasDibutuhkan > 100) {
-    printf("Predikat %s pun tidak mungkin dicapai: butuh UAS %.2f, sedangkan nilai maksimal 100.\n",
-           namaGrade[g], m.uasDibutuhkan);
-}
-```
+    **SOLUSI**
+    - Menyamakan seluruh penulisan isi `namaGrade` menggunakan tanda kutip dua.
+    - Menambahkan variabel `nilaiSementara`, `uasDibutuhkan`, dan `indeksGrade` ke dalam `struct`.
+
+**Tahap 5: Menambahkan Fungsi Sorting dan Filtering (v7 dan v8)**  
+Membuat fungsi Bubble Sort `urutkanPrioritas` untuk mengurutkan mata kuliah berdasarkan prioritas belajar. Menambahkan fitur rekap nilai komponen yang berada di bawah 60.
+
+    **KENDALA**
+    - Pencarian berdasarkan nama tidak sesuai dengan kebutuhan karena program harus menampilkan seluruh nilai yang masih berada di bawah batas target.
+
+    **SOLUSI**
+    - Mengganti fitur pencarian menjadi filtering untuk menampilkan seluruh nilai yang belum mencapai target.
+    - Menggunakan `TARGET_KOMPONEN` sebagai batas nilai, dengan nilai tetap 60.
+
+**Tahap 6: Menambahkan Menu dan Fitur Pencarian (v9 dan v10)**  
+Membuat menu utama yang berjalan berulang hingga pengguna memilih opsi keluar serta menambahkan fitur pencarian nama mata kuliah menggunakan `strcmp`.
+
+    **KENDALA**
+    - Menu 1 hanya dapat menambahkan satu mata kuliah setiap kali dipilih.
+
+    **SOLUSI**
+    - Menambahkan input jumlah mata kuliah sehingga pengguna dapat memasukkan beberapa mata kuliah dalam satu kali pemilihan menu.
+    - Membuat fungsi `cariMataKuliah` untuk menangani proses pencarian.
+
+**Tahap 7: Menambahkan Detail Menu 4 (v11)**  
+Mengembangkan hasil pencarian agar menampilkan nilai setiap komponen dan rekap untuk mata kuliah yang ditemukan.
+
+    **KEPUTUSAN**
+    - Menggunakan kembali fungsi `tampilRekap` agar proses rekap satu mata kuliah tidak perlu ditulis ulang.
+
+    **IMPLEMENTASI**
+    - Menambahkan fungsi `tampilNilai`.
+    - Memanggil `tampilRekap(&matakul[posisi], 1, TARGET_KOMPONEN)` untuk menampilkan rekap satu mata kuliah.

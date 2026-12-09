@@ -1,55 +1,493 @@
-# Pengujian
+**DATA UJI**
 
-**Skala:** A ≥ 90, B ≥ 80, C ≥ 60, D ≥ 40 | **Batas rekap:** 60
-**Kompilasi:** `gcc -Wall -Wextra -o uas v11.c`
+|Mata kuliah	        |BobotUTS|BobotUAS |BobotTugas	|BobotKehadiran	|Nilai UTS	|Nilai Tugas  |Nilai Kehadiran
+|Algoritma Pemrograman	|20%	 |30%	   |40%	        |10%	        |100	    |95, 100	  |100
+|Matematika Teknik	    |30%	 |30%	   |30%	        |10%	        |70	        |55, 100	  |90
+|Rangkaian Listrik	    |25%	 |35%	   |30%	        |10%	        |60	        |50, 75	      |50
+|Elektronika	        |20%	 |30%	   |40%	        |10%	        |40	        |50, 50	      |90
+|Pendidikan Pancasila	|20%	 |30%	   |40%	        |10%	        |30	        |40, 80	      |100
 
-Hasil aktual diambil dari log uji yang dijalankan. Kolom bertanda **[ISI]** belum dijalankan: jalankan lalu isi hasilnya.
+• **Alur normal dengan masukan valid**. 
 
-## Data uji
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 1
 
-Urutan bobot: UTS / UAS / Tugas / Kehadiran.
+    Berapa mata kuliah yang ingin ditambahkan (1-20) : 5
 
-| Kode | Bobot | Nilai UTS | Nilai tugas | Hadir | Nilai sementara | Hasil yang benar |
-|---|---|---|---|---|---|---|
-| alpro | 30/40/20/10 | 60 | 70, 80 | 80 | 41,00 | UAS 97,50 untuk B |
-| elektro | 30/30/30/10 | 85 | 90 | 100 | 62,50 | UAS 91,67 untuk A |
-| ranglis | 25/50/15/10 | 100 | 100 | 100 | 50,00 | UAS 80,00 untuk A |
-| pai | 40/10/40/10 | 100 | 100 | 100 | 90,00 | A sudah aman |
-| tiga tugas | 0/50/50/0 | 0 | 80, 90, 100 | 0 | 45,00 | UAS 90,00 untuk A |
-| batas | 50/10/25/15 | 100 | 100 | 0 | 75,00 | UAS 50,00 untuk B |
-| fisika | 30/30/30/10 | 50 | 55, 90 | 40 | 40,75 | UAS 64,17 untuk C |
-| tepi | 99/1/0/0 | 59.99 | 100 | 100 | 59,39 | UAS sekitar 60,99 untuk C |
-| nol | 25/25/25/25 | 0 | 0 | 0 | 0,00 | D pun tidak mungkin dicapai (butuh 160) |
+    --- Mata kuliah ke-1 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Algoritma Pemrograman
 
-## Kasus uji
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
 
-| No | Skenario / input | Hasil diharapkan | Hasil aktual | Status | Catatan |
-|---|---|---|---|---|---|
-| 1 | **Alur normal, masukan valid.** Menu 1, jumlah `9`, isi sembilan data uji, lalu menu 2 | UAS dibutuhkan dan predikat sesuai kolom "Hasil yang benar" | alpro 97.50 B; elektro 91.67 A; ranglis 80.00 A; tiga tugas 90.00 A; batas 50.00 B; pai aman A. Semua sesuai | Berhasil | Pai tertulis `40` karena salah ketik nama. Fisika dan tepi memakai data salah ketik (lihat no. 9), hasil benar ada di tabel data uji |
-| 2 | **Belum ada data.** Jalankan program, pilih `2`, `3`, lalu `4` | Tiap pilihan: "Belum ada data. Pilih menu 1 dulu."; menu 4 tidak menanyakan nama | [ISI] | Belum diuji | |
-| 3 | **Pencarian ditemukan.** Setelah no. 1, menu 4, ketik `alpro` | Prioritas ke-n, UAS 97.50 untuk B, nilai komponen, rekap: "Semua nilai sudah mencapai target." | [ISI] | Belum diuji | |
-| 4 | **Pencarian tidak ditemukan.** Menu 4, ketik `xyz`, lalu `Alpro` | "Mata kuliah xyz tidak ditemukan." tanpa tampilan lain; `Alpro` juga tidak ditemukan | [ISI] | Belum diuji | Huruf besar-kecil dianggap berbeda |
-| 5 | **Pengurutan dari urutan awal tidak teratur.** Input: alpro, elektro, ranglis, pai, fisika, tiga tugas, nol, batas, tepi, lalu menu 2 | Urut menurun menurut UAS dibutuhkan | nol, alpro, elektro, tiga tugas, fisika, ranglis, batas, pai, tepi. Sesuai | Berhasil | Pai (aman) dan tepi (aman) di paling bawah |
-| 6 | **Rekap nilai di bawah 60.** Menu 3 | Komponen di bawah 60 tercetak per mata kuliah; yang aman: "Semua nilai sudah mencapai target." | nol: UTS, rata-rata tugas, tugas ke-1, kehadiran; tiga tugas: UTS dan kehadiran; batas: kehadiran; alpro, elektro, ranglis, pai: aman. Sesuai | Berhasil | |
-| 7 | **Validasi menu.** Ketik `5`, `-1`, `abc`, lalu `3` | Tiga yang pertama ditolak dan diminta ulang, `3` diterima | Sesuai | Berhasil | |
-| 8 | **Validasi jumlah tugas (1 sampai 20).** Ketik `55,90`, lalu `100`, lalu `1` | Dua yang pertama ditolak | `55,90` ditolak (terbaca 55, lebih dari 20); `100` ditolak; `1` diterima | Berhasil | Menunjukkan masalah koma (no. 9) |
-| 9 | **Angka berkoma.** Nilai UTS `59,99` | Ditolak, diminta ulang | Tersimpan 59 (rekap `nilai 59.00`) tanpa pesan | Gagal (sudah diperbaiki) | Penyebab: `scanf` berhenti di koma dan sisa `,99` dibuang. Perbaikan: `inputAngka` menolak karakter selain Enter setelah angka. Uji ulang: [ISI] |
-| 10 | **Kebutuhan UAS lebih dari 100.** Data `nol` | Pesan bahwa predikat tidak mungkin dicapai | "Kamu membutuhkan nilai UAS 160.00 untuk mendapat predikat D" | Gagal (sudah diperbaiki) | Penyebab: skala berakhir di D (batas 40), pencarian predikat berhenti di D walau mustahil. Perbaikan: cabang baru di `tampilHasil`. Uji ulang: [ISI] |
-| 11 | **Total bobot salah.** Bobot 30/30/20/10 (total 90) | Pesan "Total harus tepat 100", empat bobot ditanya ulang | [ISI] | Belum diuji | |
+    Masukkan Nilai UTS : 100
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 95
+    Masukkan Nilai Tugas ke-2 : 100
+    Masukkan Nilai Kehadiran : 100
 
-**Rekap:** 5 berhasil (no. 1, 5, 6, 7, 8), 2 gagal lalu diperbaiki (no. 9, 10), 4 belum diuji (no. 2, 3, 4, 11).
+    Data Algoritma Pemrograman berhasil ditambahkan.
 
-## Uji ulang setelah perbaikan
+    --- Mata kuliah ke-2 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Matematika Teknik
 
-| Input | Hasil yang benar |
-|---|---|
-| UTS `59,99` | ditolak; `59.99` diterima |
-| Data `nol` | "Predikat D pun tidak mungkin dicapai: butuh UAS 160.00, sedangkan nilai maksimal 100." |
-| fisika dengan dua tugas (55 dan 90) | nilai sementara 40.75, UAS 64.17 untuk C |
-| tepi dengan UTS `59.99` | nilai sementara 59.39, UAS sekitar 60.99 untuk C; rekap menampilkan `nilai 59.99` |
+    Masukkan Bobot Nilai UTS : 30
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 30
+    Masukkan Bobot Nilai Kehadiran : 10
 
-## Batasan yang terlihat dari pengujian
+    Masukkan Nilai UTS : 70
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 55
+    Masukkan Nilai Tugas ke-2 : 100
+    Masukkan Nilai Kehadiran : 90
 
-- Input desimal memakai titik. Koma ditolak setelah perbaikan.
-- Bobot dan jumlah berupa bilangan bulat; `1.5` pada menu dibaca `1`.
-- Data hilang saat program ditutup.
+    Data Matematika Teknik berhasil ditambahkan.
+
+    --- Mata kuliah ke-3 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Rangkaian Listrik
+
+    Masukkan Bobot Nilai UTS : 25
+    Masukkan Bobot Nilai UAS : 35
+    Masukkan Bobot Nilai Tugas : 30
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 60
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 60
+    Masukkan Nilai Tugas ke-2 : 75
+    Masukkan Nilai Kehadiran : 50
+
+    Data Rangkaian Listrik berhasil ditambahkan.
+
+    --- Mata kuliah ke-4 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Elektronika
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 40
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 50
+    Masukkan Nilai Tugas ke-2 : 50
+    Masukkan Nilai Kehadiran : 90
+
+    Data Elektronika berhasil ditambahkan.
+
+    --- Mata kuliah ke-5 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Pendidikan Pancasila
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 30
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 40
+    Masukkan Nilai Tugas ke-2 : 80
+    Masukkan Nilai Kehadiran : 100
+
+    Data Pendidikan Pancasila berhasil ditambahkan.
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 2
+
+    ==== Urutan Prioritas Belajar ====
+
+    Prioritas ke-1 : Matematika Teknik
+    Nilai sementara (tanpa UAS) : 53.25
+    Kamu membutuhkan nilai UAS 89.17 untuk mendapat predikat B
+
+    Prioritas ke-2 : Elektronika
+    Nilai sementara (tanpa UAS) : 37.00
+    Kamu membutuhkan nilai UAS 76.67 untuk mendapat predikat C
+
+    Prioritas ke-3 : Algoritma Pemrograman
+    Nilai sementara (tanpa UAS) : 69.00
+    Kamu membutuhkan nilai UAS 70.00 untuk mendapat predikat A
+
+    Prioritas ke-4 : Pendidikan Pancasila
+    Nilai sementara (tanpa UAS) : 40.00
+    Kamu membutuhkan nilai UAS 66.67 untuk mendapat predikat C
+
+    Prioritas ke-5 : Rangkaian Listrik
+    Nilai sementara (tanpa UAS) : 40.25
+    Kamu membutuhkan nilai UAS 56.43 untuk mendapat predikat C
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 3
+
+    ==== Rekap Nilai yang Perlu Diperbaiki (target 60) ====
+
+    Mata Kuliah : Matematika Teknik
+    Tugas ke-1 perlu diperbaiki karena belum mencapai target (nilai 55.00)
+
+    Mata Kuliah : Elektronika
+    Nilai UTS perlu diperbaiki karena belum mencapai target (nilai 40.00)
+    Tugas ke-1 perlu diperbaiki karena belum mencapai target (nilai 50.00)
+    Tugas ke-2 perlu diperbaiki karena belum mencapai target (nilai 50.00)
+
+    Mata Kuliah : Algoritma Pemrograman
+    Semua nilai sudah mencapai target.
+
+    Mata Kuliah : Pendidikan Pancasila
+    Nilai UTS perlu diperbaiki karena belum mencapai target (nilai 30.00)
+    Tugas ke-1 perlu diperbaiki karena belum mencapai target (nilai 40.00)
+
+    Mata Kuliah : Rangkaian Listrik
+    Nilai kehadiran perlu diperbaiki karena belum mencapai target (nilai 50.00)
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 4
+
+    Masukkan nama mata kuliah yang dicari : Elektronika
+
+    Prioritas ke-2 : Elektronika
+    Nilai sementara (tanpa UAS) : 37.00
+    Kamu membutuhkan nilai UAS 76.67 untuk mendapat predikat C
+
+    Nilai komponen:
+    UTS (bobot 20%) : 40.00
+    Tugas ke-1 : 50.00
+    Tugas ke-2 : 50.00
+    Rata-rata tugas (bobot 40%) : 50.00
+    Kehadiran (bobot 10%) : 90.00
+    UAS (bobot 30%)
+
+    ==== Rekap Nilai yang Perlu Diperbaiki (target 60) ====
+
+    Mata Kuliah : Elektronika
+    Nilai UTS perlu diperbaiki karena belum mencapai target (nilai 40.00)
+    Tugas ke-1 perlu diperbaiki karena belum mencapai target (nilai 50.00)
+    Tugas ke-2 perlu diperbaiki karena belum mencapai target (nilai 50.00)
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 5
+
+    Mata Kuliah: Matematika Teknik
+
+    Nilai komponen:
+    UTS (bobot 30%) : 70.00
+    Tugas ke-1 : 55.00
+    Tugas ke-2 : 100.00
+    Rata-rata tugas (bobot 30%) : 77.50
+    Kehadiran (bobot 10%) : 90.00
+    UAS (bobot 30%)
+
+    Mata Kuliah: Elektronika
+
+    Nilai komponen:
+    UTS (bobot 20%) : 40.00
+    Tugas ke-1 : 50.00
+    Tugas ke-2 : 50.00
+    Rata-rata tugas (bobot 40%) : 50.00
+    Kehadiran (bobot 10%) : 90.00
+    UAS (bobot 30%)
+
+    Mata Kuliah: Algoritma Pemrograman
+
+    Nilai komponen:
+    UTS (bobot 20%) : 100.00
+    Tugas ke-1 : 95.00
+    Tugas ke-2 : 100.00
+    Rata-rata tugas (bobot 40%) : 97.50
+    Kehadiran (bobot 10%) : 100.00
+    UAS (bobot 30%)
+
+    Mata Kuliah: Pendidikan Pancasila
+
+    Nilai komponen:
+    UTS (bobot 20%) : 30.00
+    Tugas ke-1 : 40.00
+    Tugas ke-2 : 80.00
+    Rata-rata tugas (bobot 40%) : 60.00
+    Kehadiran (bobot 10%) : 100.00
+    UAS (bobot 30%)
+
+    Mata Kuliah: Rangkaian Listrik
+
+    Nilai komponen:
+    UTS (bobot 25%) : 60.00
+    Tugas ke-1 : 60.00
+    Tugas ke-2 : 75.00
+    Rata-rata tugas (bobot 30%) : 67.50
+    Kehadiran (bobot 10%) : 50.00
+    UAS (bobot 35%)
+
+
+
+• **Kondisi belum ada data**. 
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 2
+
+    Belum ada data. Pilih menu 1 dulu.
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 3
+
+    Belum ada data. Pilih menu 1 dulu.
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 4
+
+    Belum ada data. Pilih menu 1 dulu.
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 5
+
+    Belum ada data. Pilih menu 1 dulu.
+
+
+
+• **Pencarian dengan data ditemukan**.
+
+    Masukkan nama mata kuliah yang dicari : Elektronika
+
+    Prioritas ke-2 : Elektronika
+    Nilai sementara (tanpa UAS) : 37.00
+    Kamu membutuhkan nilai UAS 76.67 untuk mendapat predikat C
+
+    Nilai komponen:
+    UTS (bobot 20%) : 40.00
+    Tugas ke-1 : 50.00
+    Tugas ke-2 : 50.00
+    Rata-rata tugas (bobot 40%) : 50.00
+    Kehadiran (bobot 10%) : 90.00
+    UAS (bobot 30%)
+
+
+
+• **Pencarian dengan data tidak ditemukan**. 
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 4
+
+    Masukkan nama mata kuliah yang dicari : Pendidikan Agama Islam
+    Mata kuliah Pendidikan Agama Islam tidak ditemukan.
+
+• **Pengurutan dari urutan awal yang belum teratur**. 
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 1
+
+    Berapa mata kuliah yang ingin ditambahkan (1-20) : 5
+
+    --- Mata kuliah ke-1 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Algoritma Pemrograman
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 100
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 95
+    Masukkan Nilai Tugas ke-2 : 100
+    Masukkan Nilai Kehadiran : 100
+
+    Data Algoritma Pemrograman berhasil ditambahkan.
+
+    --- Mata kuliah ke-2 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Matematika Teknik
+
+    Masukkan Bobot Nilai UTS : 30
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 30
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 70
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 55
+    Masukkan Nilai Tugas ke-2 : 100
+    Masukkan Nilai Kehadiran : 90
+
+    Data Matematika Teknik berhasil ditambahkan.
+
+    --- Mata kuliah ke-3 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Rangkaian Listrik
+
+    Masukkan Bobot Nilai UTS : 25
+    Masukkan Bobot Nilai UAS : 35
+    Masukkan Bobot Nilai Tugas : 30
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 60
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 60
+    Masukkan Nilai Tugas ke-2 : 75
+    Masukkan Nilai Kehadiran : 50
+
+    Data Rangkaian Listrik berhasil ditambahkan.
+
+    --- Mata kuliah ke-4 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Elektronika
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 40
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 50
+    Masukkan Nilai Tugas ke-2 : 50
+    Masukkan Nilai Kehadiran : 90
+
+    Data Elektronika berhasil ditambahkan.
+
+    --- Mata kuliah ke-5 dari 5 yang ditambahkan ---
+    Nama mata kuliah: Pendidikan Pancasila
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 30
+    Masukkan Jumlah Nilai Tugas (1-20) : 2
+    Masukkan Nilai Tugas ke-1 : 40
+    Masukkan Nilai Tugas ke-2 : 80
+    Masukkan Nilai Kehadiran : 100
+
+    Data Pendidikan Pancasila berhasil ditambahkan.
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 2
+
+    ==== Urutan Prioritas Belajar ====
+
+    Prioritas ke-1 : Matematika Teknik
+    Nilai sementara (tanpa UAS) : 53.25
+    Kamu membutuhkan nilai UAS 89.17 untuk mendapat predikat B
+
+    Prioritas ke-2 : Elektronika
+    Nilai sementara (tanpa UAS) : 37.00
+    Kamu membutuhkan nilai UAS 76.67 untuk mendapat predikat C
+
+    Prioritas ke-3 : Algoritma Pemrograman
+    Nilai sementara (tanpa UAS) : 69.00
+    Kamu membutuhkan nilai UAS 70.00 untuk mendapat predikat A
+
+    Prioritas ke-4 : Pendidikan Pancasila
+    Nilai sementara (tanpa UAS) : 40.00
+    Kamu membutuhkan nilai UAS 66.67 untuk mendapat predikat C
+
+    Prioritas ke-5 : Rangkaian Listrik
+    Nilai sementara (tanpa UAS) : 40.25
+    Kamu membutuhkan nilai UAS 56.43 untuk mendapat predikat C
+
+
+• **Tambahkan pengujian lain bila diperlukan untuk membuktikan proses validasi tersedia**. 
+
+    ===== PRIORITAS BELAJAR UAS =====
+    1. Tambah mata kuliah
+    2. Lihat urutan prioritas belajar
+    3. Rekap nilai yang perlu diperbaiki
+    4. Cari mata kuliah
+    5. Lihat data yang telah diinput
+    0. Keluar
+    Pilihan : 6 
+    Input salah, masukkan angka 0 sampai 5: 1 (*Validator*)
+
+    Berapa mata kuliah yang ingin ditambahkan (1-20) : 21 
+    Input salah, masukkan angka 1 sampai 20: 1 (*Validator*)
+
+    --- Mata kuliah ke-1 dari 1 yang ditambahkan ---
+    Nama mata kuliah: Elektronika
+
+    Masukkan Bobot Nilai UTS : 30
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 30
+    Masukkan Bobot Nilai Kehadiran : 30
+    Nilai tidak valid, Total Bobot = 120. Total harus tepat 100!! (*Validator*)
+
+    Masukkan Bobot Nilai UTS : 20
+    Masukkan Bobot Nilai UAS : 30
+    Masukkan Bobot Nilai Tugas : 40
+    Masukkan Bobot Nilai Kehadiran : 10
+
+    Masukkan Nilai UTS : 101
+    Input salah, masukkan angka 0 sampai 100: 40 (*Validator*)
+    Masukkan Jumlah Nilai Tugas (1-20) : 21
+    Input salah, masukkan angka 1 sampai 20: 2 (*Validator*)
+    Masukkan Nilai Tugas ke-1 : 50
+    Masukkan Nilai Tugas ke-2 : 50
+    Masukkan Nilai Kehadiran : 90
