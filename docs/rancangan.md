@@ -71,22 +71,22 @@ struct matkul {
 #define JML_GRADE 4
 #define TARGET_KOMPONEN 60
 
-float batasGrade[JML_GRADE]   = {85, 70, 55, 0};          /* contoh, ganti sesuai kampus */
-char  namaGrade[JML_GRADE][3] = {"A", "B", "C", "E"};
+float batasGrade[JML_GRADE]   = {90, 80, 60, 40};          
+char  namaGrade[JML_GRADE][3] = {"A", "B", "C", "D"};
 ```
 
 Basis data: array `struct matkul`. Tabel predikat: dua array paralel, nomor yang sama menunjuk batas dan hurufnya, urut dari tertinggi ke terendah.
 
 ## 3. Daftar fungsi
 
-| Fungsi | Masukan | Hasil | Status v8 |
+| Fungsi | Masukan | Hasil |
 |---|---|---|---|
-| `inputAngka(min, max)` | batas bawah dan atas | angka valid (mengulang sampai benar) | selesai |
-| `rataRata(data, length)` | array nilai, jumlah | rata-rata | selesai |
-| `bobotSatuNilai(nilai, bobot)` | nilai, bobot persen | nilai × bobot / 100 | selesai |
-| `hitungKebutuhanUAS(sementara, bobotUAS, batas)` | tiga angka | UAS yang dibutuhkan | selesai |
-| `urutkanPrioritas(data, jumlah)` | array matkul | array terurut menurun (sorting) | selesai |
-| `tampilHasil(m, nomor)` | satu matkul, nomor urut | cetak kebutuhan UAS dan predikat | selesai |
-| `tampilRekap(data, jumlah, target)` | array matkul, batas | cetak komponen di bawah batas (filtering) | selesai |
-| menu utama (di `main`) | pilihan 0 sampai 3 | perulangan sampai pilih keluar | belum (v9) |
-| simpan dan baca file | – | data tetap ada setelah program ditutup | opsional |
+| `inputAngka(min, max)` | batas bawah dan atas | angka valid (mengulang sampai benar) |
+| `rataRata(data, length)` | array nilai, jumlah | rata-rata | 
+| `bobotSatuNilai(nilai, bobot)` | nilai, bobot persen | nilai × bobot / 100 | 
+| `hitungKebutuhanUAS(sementara, bobotUAS, batas)` | tiga angka | UAS yang dibutuhkan | 
+| `urutkanPrioritas(data, jumlah)` | array matkul | array terurut menurun (sorting) | 
+| `tampilHasil(m, nomor)` | satu matkul, nomor urut | cetak kebutuhan UAS dan predikat | 
+| `tampilRekap(data, jumlah, target)` | array matkul, batas | cetak komponen di bawah batas (filtering) | 
+| menu utama (di `main`) | pilihan 0 sampai 3 | perulangan sampai pilih keluar | 
+| simpan dan baca file | – | data tetap ada setelah program ditutup | 
